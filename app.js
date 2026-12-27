@@ -39,9 +39,12 @@ questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>';
 const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${STAR}</button>`;
 // 資料裡的「Level 5 (GRE)」等備註只顯示 Level；高頻另外成為一個標籤
+// 高頻：字表已標高頻，或研所必備字在 112–115 學年度考過 2 年以上
+const yearsOf = w => YEARS[w.w] || [];
+const isHot = w => w.lv.includes("高頻") || (w.lv === "研所必備" && yearsOf(w).length >= 2);
 const labels = w => {
   const lv = (w.lv.match(/Level \d/) || [])[0];
-  return [lv ? "高中 " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(w.lv.includes("高頻") ? ["高頻"] : [])];
+  return [lv ? "高中 " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(isHot(w) ? ["高頻"] : [])];
 };
 const labelHTML = w => labels(w).map(t => `<span class="lv${t === "高頻" ? " hot" : ""}">${esc(t)}</span>`).reverse().join("");
 const row = w => `<li><div class="row">
@@ -56,14 +59,15 @@ function detail(w) {
     <dt>英英</dt><dd lang="en">${esc(w.en)}</dd>
     ${w.der ? `<dt>衍生字</dt><dd lang="en">${esc(w.der)}</dd>` : ""}
     <dt>例句</dt><dd>${ex}</dd>
-    <dt>出處</dt><dd>${esc(w.year)} ${esc(w.school.join("、"))}，${esc(labels(w).join("、"))}</dd></dl>
+    <dt>出處</dt><dd>${esc(w.year)} ${esc(w.school.join("、"))}，${esc(labels(w).join("、"))}</dd>
+    ${yearsOf(w).length ? `<dt>歷屆</dt><dd>${yearsOf(w).join("、")} 學年度都考過</dd>` : ""}</dl>
     <div class="acts"><button class="btn" data-say="${esc(w.w)}">聽發音</button>${n ? `<button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button>` : ""}</div></div>`;
 }
 
 function renderList() {
   const q = $("#q").value.trim().toLowerCase(), sc = $("#f-school").value, lv = $("#f-lv").value;
   const rank = w => w.w === q ? 0 : w.w.startsWith(q) ? 1 : w.w.includes(q) ? 2 : 3;
-  let hit = WORDS.filter(w => (!sc || w.school.includes(sc)) && (!lv || w.lv.includes(lv)) &&
+  let hit = WORDS.filter(w => (!sc || w.school.includes(sc)) && (!lv || labels(w).some(t => t.includes(lv))) &&
     (!q || [w.w, w.zh, w.der].some(t => t.toLowerCase().includes(q)) || formOf.get(q) === w));
   if (q) hit = hit.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或把篩選改回「全部」。";

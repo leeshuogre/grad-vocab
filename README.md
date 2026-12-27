@@ -12,6 +12,7 @@
 | 檔案 | 內容 |
 |---|---|
 | `words.js` | 單字資料，由 `Grad Vocab.xlsx` 的「115整理2」匯出 |
+| `years.js` | 考過 2 年以上的字與年度，取自 Notion，用來判斷高頻 |
 | `questions.js` | 考古題，由掃描考卷轉錄 |
 | `app.js`、`style.css`、`index.html`、`avatar.png`、`author.jpg` | 介面、標誌與整理者照片 |
 
