@@ -39,9 +39,9 @@ questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>';
 const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${STAR}</button>`;
 // 資料裡的「Level 5 (GRE)」等備註只顯示 Level；高頻另外成為一個標籤
-// 高頻：字表已標高頻，或研所必備字在 112–115 學年度考過 2 年以上
+// 高頻：字表已標高頻，或在 112–115 學年度考過 2 年以上（冷僻字除外）
 const yearsOf = w => YEARS[w.w] || [];
-const isHot = w => w.lv.includes("高頻") || (w.lv === "研所必備" && yearsOf(w).length >= 2);
+const isHot = w => w.lv.includes("高頻") || (yearsOf(w).length >= 2 && !w.lv.includes("冷僻"));
 const labels = w => {
   const lv = (w.lv.match(/Level \d/) || [])[0];
   return [lv ? "高中 " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(isHot(w) ? ["高頻"] : [])];
