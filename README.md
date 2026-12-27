@@ -18,5 +18,6 @@
 ## 待辦
 
 - 考古題答案與解題線索為擬答，原卷未附答案，需審定
-- 65 個字在 Notion 沒有標年度與學校，網站顯示「字表未標年度」
+- 60 個字在 Notion 沒有標年度與學校，網站顯示「字表未標年度」
 - 只收單字題與可獨立作答的同義詞題；文法、克漏字、閱讀未收錄。115 台大英文 B 尚未收錄
+- 下列 14 個字的年度是依試題選項補標，Notion 尚未標記，重新匯出 `words.js` 時要再補：114 年 precedent、robust、transparent、superficial、explicit、obscure、reckless、indifferent；113 年 advocate、perish、facilitate、conceive、relish；112 年 concession
