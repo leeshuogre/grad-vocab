@@ -62,7 +62,7 @@ footer p + p { margin-top: 4px; }
 .filters #count { margin-inline-start: auto; }
 select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
-.az { display: flex; justify-content: space-between; overflow-x: auto; margin-top: 12px; scrollbar-width: none; }
+.az { display: flex; flex-wrap: wrap; overflow-x: auto; margin-top: 12px; scrollbar-width: none; }
 .az button { flex: none; width: 38px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--accent); font-weight: 700; }
 .az button:hover { background: var(--soft); }
 
@@ -181,7 +181,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .brand { font-size: 16px; gap: 7px; } .brand img { width: 32px; height: 32px; }
   .head { height: 60px; } nav { gap: 0; } nav button { padding: 0 10px; }
   .wrap { padding-inline: 16px; }
-  .az { justify-content: flex-start; margin-inline: -16px; padding-inline: 10px; }
+  .az { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 10px; }
   .open { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 4px; }
   .open .zh { grid-row: 2; } .open .lvs { grid-area: 1 / 2 / span 2; flex-direction: column; align-items: flex-end; gap: 4px; }
   .detail { padding: 16px; }

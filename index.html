@@ -27,7 +27,7 @@
   <div class="wrap hero-in">
     <div>
       <h1><span>台大、政大考過的字，</span><span>一次查完</span></h1>
-      <p class="lead">115 學年度碩士班英文單字，附例句與考古題。</p>
+      <p class="lead">112–115 學年度碩士班英文單字，附例句與考古題。</p>
       <label class="sr" for="q">搜尋單字</label>
       <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="輸入英文、中文或衍生字" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     </div>
@@ -38,6 +38,7 @@
   <section id="v-words">
     <div class="filters">
       <label>學校 <select id="f-school"><option value="">全部</option><option>台大</option><option>政大</option></select></label>
+      <label>年度 <select id="f-year"><option value="">全部</option><option>115</option><option>114</option><option>113</option><option>112</option><option value="none">未標年度</option></select></label>
       <label>難度 <select id="f-lv"><option value="">全部</option><option value="Level 5">高中 Level 5</option><option value="Level 6">高中 Level 6</option><option>研所必備</option><option>高頻</option><option value="冷僻">冷僻字</option></select></label>
       <label class="check"><input id="f-hide" type="checkbox"> 遮住中文</label>
       <p id="count" class="muted" role="status"></p>
@@ -67,7 +68,7 @@
       <div>
         <h3>操作方式</h3>
         <ul class="tips">
-          <li><b>找單字</b>：輸入英文、中文或衍生字，也可以用學校和難度篩選，或點字母跳轉。</li>
+          <li><b>找單字</b>：輸入英文、中文或衍生字，也可以用學校、年度和難度篩選，或點字母跳轉。</li>
           <li><b>看解釋</b>：點一下單字，會展開英英解釋、衍生字、例句，以及相關考古題。</li>
           <li><b>自我測驗</b>：勾選「遮住中文」，先回想意思，再點開確認。</li>
           <li><b>做考古題</b>：可以選一份試卷，或全部混合隨機出題。</li>
@@ -85,12 +86,11 @@
 </main>
 <footer>
   <div class="wrap">
-    <p>試用版：收錄 115 學年度 136 個單字與 64 題單字考古題。考古題原卷未附答案，本站答案為擬答，尚未審定。</p>
+    <p>試用版：收錄 112–115 學年度 433 個單字與 243 題單字考古題。考古題原卷未附答案，本站答案為擬答，尚未審定。</p>
     <p>單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。</p>
   </div>
 </footer>
 <script src="words.js"></script>
-<script src="years.js"></script>
 <script src="questions.js"></script>
 <script src="app.js"></script>
 </body>

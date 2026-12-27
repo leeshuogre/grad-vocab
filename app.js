@@ -26,6 +26,8 @@ const formOf = new Map();
 WORDS.forEach(w => (w.der.match(/[a-z-]+(?= \()/g) || []).forEach(d => forms(d).forEach(f => formOf.has(f) || formOf.set(f, w))));
 WORDS.forEach(w => forms(w.w).forEach(f => formOf.set(f, w)));
 WORDS.forEach(w => formOf.set(w.w, w));
+// 舊版收藏的詞形若已改名（例：provoke → provocative），換成現在的單字
+saved.forEach(k => { if (!byWord.has(k)) { saved.delete(k); if (formOf.has(k)) saved.add(formOf.get(k).w); store("saved", saved); } });
 
 const wordsIn = q => {
   const target = (q.stem.match(/\*(.+?)\*/) || [])[1];
@@ -40,7 +42,7 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7
 const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${STAR}</button>`;
 // 資料裡的「Level 5 (GRE)」等備註只顯示 Level；高頻另外成為一個標籤
 // 高頻：字表已標高頻，或在 112–115 學年度考過 2 年以上（冷僻字除外）
-const yearsOf = w => YEARS[w.w] || [];
+const yearsOf = w => w.year;
 const isHot = w => w.lv.includes("高頻") || (yearsOf(w).length >= 2 && !w.lv.includes("冷僻"));
 const labels = w => {
   const lv = (w.lv.match(/Level \d/) || [])[0];
@@ -57,17 +59,16 @@ function detail(w) {
   const n = (examsOf.get(w.w) || []).length;
   return `<div class="detail"><dl>
     <dt>英英</dt><dd lang="en">${esc(w.en)}</dd>
-    ${w.der ? `<dt>衍生字</dt><dd lang="en">${esc(w.der)}</dd>` : ""}
+    ${w.der ? `<dt>衍生字</dt><dd lang="en">${esc(w.der).replace(/\n/g, "<br>")}</dd>` : ""}
     <dt>例句</dt><dd>${ex}</dd>
-    <dt>出處</dt><dd>${esc(w.year)} ${esc(w.school.join("、"))}，${esc(labels(w).join("、"))}</dd>
-    ${yearsOf(w).length ? `<dt>歷屆</dt><dd>${yearsOf(w).join("、")} 學年度都考過</dd>` : ""}</dl>
+    <dt>出處</dt><dd>${w.year.length ? `${esc(w.school.join("、"))}，${w.year.join("、")} 學年度` : "字表未標年度"}</dd></dl>
     <div class="acts"><button class="btn" data-say="${esc(w.w)}">聽發音</button>${n ? `<button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button>` : ""}</div></div>`;
 }
 
 function renderList() {
-  const q = $("#q").value.trim().toLowerCase(), sc = $("#f-school").value, lv = $("#f-lv").value;
+  const q = $("#q").value.trim().toLowerCase(), sc = $("#f-school").value, yr = $("#f-year").value, lv = $("#f-lv").value;
   const rank = w => w.w === q ? 0 : w.w.startsWith(q) ? 1 : w.w.includes(q) ? 2 : 3;
-  let hit = WORDS.filter(w => (!sc || w.school.includes(sc)) && (!lv || labels(w).some(t => t.includes(lv))) &&
+  let hit = WORDS.filter(w => (!sc || w.school.includes(sc)) && (!yr || (yr === "none" ? !w.year.length : w.year.includes(yr))) && (!lv || labels(w).some(t => t.includes(lv))) &&
     (!q || [w.w, w.zh, w.der].some(t => t.toLowerCase().includes(q)) || formOf.get(q) === w));
   if (q) hit = hit.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或把篩選改回「全部」。";
@@ -116,9 +117,9 @@ function startTimer() {
 function renderMenu() {
   run = null; stopTimer();
   $("#v-quiz").innerHTML = `<h2>選一種練習</h2><div class="menu">
-    <div class="panel"><h3>考古題</h3><p>115 學年度台大、政大的單字原題，每題附線索與相關單字。</p>
+    <div class="panel"><h3>考古題</h3><p>112–115 學年度台大、政大的單字原題，每題附線索與相關單字。</p>
       <p class="big">${questions.length}<small>題</small></p>
-      <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option>${EXAMS.map(e => `<option value="${e.id}">${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</select></label>
+      <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option>${[...new Set(EXAMS.map(e => e.year))].map(y => `<optgroup label="${y} 學年度">${EXAMS.filter(e => e.year === y).map(e => `<option value="${e.id}">${y} ${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</optgroup>`).join("")}</select></label>
       <label>題數 <select id="exam-n"><option>10</option><option>20</option><option value="999">全部</option></select></label></div>
       <button class="btn" data-go="exam">開始考古題</button></div>
     <div class="panel b"><h3>單字快測</h3><p>看英文選中文，每題限時 ${LIMIT} 秒，時間到算答錯。</p>
@@ -217,7 +218,7 @@ document.addEventListener("click", e => {
   }
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
   else if (d.find) {
-    ["#f-school", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
+    ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
     $(`#list [data-open="${CSS.escape(d.find)}"]`).click(); $("#v-words").scrollIntoView({ block: "center" });
   }
   else if (d.say) say(d.say);
@@ -234,7 +235,7 @@ document.addEventListener("keydown", e => {
   if (e.key.length === 1 && k >= 0) pick(k);
 });
 $("#q").addEventListener("input", renderList);
-["#f-school", "#f-lv"].forEach(s => $(s).addEventListener("change", renderList));
+["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).addEventListener("change", renderList));
 $("#f-hide").addEventListener("change", e => $("#list").classList.toggle("hide", e.target.checked));
 
 count(); renderToday(); renderList(); show("words");
