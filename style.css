@@ -187,7 +187,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .detail { padding: 16px; }
   .detail dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .detail dd { margin-bottom: 10px; }
-  .about { align-items: flex-start; padding: 20px; gap: 14px; } .about img { width: 56px; height: 56px; }
+  .about { align-items: flex-start; padding: 20px; gap: 14px; } .about img { width: 84px; height: 84px; }
   .stem { padding: 18px; font-size: 18px; }
   .stem.word { font-size: 32px; padding-block: 32px; }
 }

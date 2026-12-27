@@ -13,7 +13,7 @@
 |---|---|
 | `words.js` | 單字資料，由 `Grad Vocab.xlsx` 的「115整理2」匯出 |
 | `questions.js` | 考古題，由掃描考卷轉錄 |
-| `app.js`、`style.css`、`index.html`、`avatar.png` | 介面與人像 |
+| `app.js`、`style.css`、`index.html`、`avatar.png`、`author.jpg` | 介面、標誌與整理者照片 |
 
 ## 待辦
 
