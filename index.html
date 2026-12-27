@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>台政研所單字</title>
+<link rel="icon" href="avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="wrap head">
-    <h1>台政研所單字</h1>
+    <p class="brand"><img src="avatar.png" alt="" width="40" height="40">台政研所單字</p>
     <nav aria-label="主選單">
       <button id="tab-words" data-tab="words">查單字</button>
       <button id="tab-quiz" data-tab="quiz">練習</button>
@@ -18,26 +22,36 @@
     </nav>
   </div>
 </header>
+<div class="hero" id="hero">
+  <div class="wrap hero-in">
+    <div>
+      <h1><span>台大、政大考過的字，</span><span>一次查完</span></h1>
+      <p class="lead">115 學年度碩士班英文單字，附例句與考古題。</p>
+      <label class="sr" for="q">搜尋單字</label>
+      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="輸入英文、中文或衍生字" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </div>
+    <div class="today" id="today"></div>
+  </div>
+</div>
 <main class="wrap">
   <section id="v-words">
-    <div class="search">
-      <label class="sr" for="q">搜尋單字</label>
-      <input id="q" type="search" placeholder="輸入英文、中文或衍生字" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </div>
     <div class="filters">
       <label>學校 <select id="f-school"><option value="">全部</option><option>台大</option><option>政大</option></select></label>
       <label>難度 <select id="f-lv"><option value="">全部</option><option>研所必備</option><option>高頻</option><option>GRE</option><option value="108">108 課綱新增</option><option>冷僻</option></select></label>
       <label class="check"><input id="f-hide" type="checkbox"> 遮住中文</label>
+      <p id="count" class="muted" role="status"></p>
     </div>
-    <p id="count" class="muted" role="status"></p>
+    <div id="az" class="az" role="group" aria-label="依字母跳轉"></div>
     <ul id="list" class="list"></ul>
   </section>
   <section id="v-quiz" hidden></section>
   <section id="v-saved" hidden></section>
 </main>
-<footer class="wrap muted">
-  <p>試用版：收錄 115 學年度 136 個單字與 64 題單字考古題。考古題原卷未附答案，本站答案為擬答，尚未審定。</p>
-  <p>單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。</p>
+<footer>
+  <div class="wrap">
+    <p>試用版：收錄 115 學年度 136 個單字與 64 題單字考古題。考古題原卷未附答案，本站答案為擬答，尚未審定。</p>
+    <p>單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。</p>
+  </div>
 </footer>
 <script src="words.js"></script>
 <script src="questions.js"></script>

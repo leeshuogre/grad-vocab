@@ -36,9 +36,11 @@ const examsOf = new Map();
 questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get(w.w) || []), q])));
 
 /* ---------- 單字列 ---------- */
-const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${saved.has(w.w) ? "★" : "☆"}</button>`;
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>';
+const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${STAR}</button>`;
+const lvName = w => (w.lv.match(/研所必備|高頻|GRE|108|冷僻/) || [""])[0].replace("108", "108 新增").replace("冷僻", "冷僻字");
 const row = w => `<li><div class="row">
-  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span></button>${star(w)}</div></li>`;
+  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lv${lvName(w) === "高頻" ? " hot" : ""}">${lvName(w)}</span></button>${star(w)}</div></li>`;
 function detail(w) {
   const ex = w.ex.split(/\n+/).filter(s => s.trim()).map(s => {
     const real = s.includes("[原題]");
@@ -60,17 +62,32 @@ function renderList() {
     (!q || [w.w, w.zh, w.der].some(t => t.toLowerCase().includes(q)) || formOf.get(q) === w));
   if (q) hit = hit.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或把篩選改回「全部」。";
-  $("#list").innerHTML = hit.map(row).join("");
+  let last = "";
+  $("#list").innerHTML = hit.map(w => {
+    const c = w.w[0].toUpperCase(), head = !q && c !== last ? `<li class="letter" id="L-${c}">${c}</li>` : "";
+    last = c; return head + row(w);
+  }).join("");
+  $("#az").hidden = !!q || !hit.length;
+  $("#az").innerHTML = [...new Set(hit.map(w => w.w[0].toUpperCase()))].sort().map(c => `<button data-letter="${c}" aria-label="跳到 ${c}">${c}</button>`).join("");
+}
+
+// 每天換一個字，優先挑有考古題原句的
+function renderToday() {
+  const d = new Date(), pool = WORDS.filter(w => w.ex.includes("[原題]"));
+  const w = pool[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * 17 % pool.length];
+  $("#today").innerHTML = `<p>今日單字</p><strong lang="en">${esc(w.w)}</strong><p>${esc(w.zh)}</p>
+    <p class="ex" lang="en">${esc(w.ex.split("\n")[0].replace("[原題]", "").trim())}</p>
+    <div class="acts"><button class="btn" data-find="${esc(w.w)}">看解釋</button></div>`;
 }
 
 function renderSaved() {
   const ws = WORDS.filter(w => saved.has(w.w)), qs = [...wrong].filter(id => qById.has(id));
-  $("#v-saved").innerHTML = `<h2>收藏的單字</h2>
+  $("#v-saved").innerHTML = `<div class="block"><h2>收藏的單字</h2>
     <p class="muted">收藏與錯題只存在這個瀏覽器，換裝置不會同步。</p>
-    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button></div><ul class="list" style="margin-top:16px">${ws.map(row).join("")}</ul>`
-      : "<p>還沒有收藏。在單字右邊點 ☆ 就會加進來。</p>"}
-    <h2 style="margin-top:36px">考古題錯題</h2>
-    ${qs.length ? `<p>目前有 ${qs.length} 題，答對後會自動移除。</p><button class="btn main" data-go="wrong">重做錯題</button>` : "<p>目前沒有錯題。</p>"}`;
+    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button></div><ul class="list">${ws.map(row).join("")}</ul>`
+      : '<div class="empty"><p>還沒有收藏。點單字右邊的星星，就會加進來。</p><div class="acts" style="justify-content:center"><button class="btn main" data-tab="words">去查單字</button></div></div>'}</div>
+    <div class="block"><h2>考古題錯題</h2>
+    ${qs.length ? `<p>目前有 ${qs.length} 題，答對後會自動移除。</p><div class="acts"><button class="btn main" data-go="wrong">重做錯題</button></div>` : '<div class="empty"><p>目前沒有錯題。</p></div>'}</div>`;
 }
 function count() { $("#saved-n").textContent = saved.size || ""; }
 
@@ -79,12 +96,14 @@ let run = null;
 function renderMenu() {
   run = null;
   $("#v-quiz").innerHTML = `<h2>選一種練習</h2><div class="menu">
-    <div><h3>考古題</h3><p>115 學年度台大、政大的單字原題，每題附線索與相關單字。</p>
+    <div class="panel"><h3>考古題</h3><p>115 學年度台大、政大的單字原題，每題附線索與相關單字。</p>
+      <p class="big">${questions.length}<small>題</small></p>
       <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option>${EXAMS.map(e => `<option value="${e.id}">${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</select></label>
       <label>題數 <select id="exam-n"><option>10</option><option>20</option><option value="999">全部</option></select></label></div>
-      <button class="btn main" data-go="exam">開始考古題</button></div>
-    <div><h3>單字快測</h3><p>看英文選中文，一回 10 題，從 136 個字隨機出題。</p>
-      <button class="btn main" data-go="vocab">開始快測</button></div></div>`;
+      <button class="btn" data-go="exam">開始考古題</button></div>
+    <div class="panel b"><h3>單字快測</h3><p>看英文選中文，從全部單字隨機出題。</p>
+      <p class="big">10<small>題一回</small></p>
+      <button class="btn" data-go="vocab">開始快測</button></div></div>`;
 }
 const vocabQ = w => {
   const same = WORDS.filter(x => x !== w && x.pos === w.pos && x.zh !== w.zh);
@@ -112,17 +131,17 @@ const stemHTML = s => esc(s).replace(/\*(.+?)\*/g, "<strong><u>$1</u></strong>")
 function renderQ() {
   const { list, i, picked } = run, q = list[i], done = picked !== null;
   const rel = done ? (q.word ? [q.word] : wordsIn(q)) : [];
-  $("#v-quiz").innerHTML = `<div class="qtop"><span class="muted">${i + 1} / ${list.length}　${esc(q.src)}</span><button class="btn" data-quit>結束</button></div>
+  $("#v-quiz").innerHTML = `<div class="quiz"><div class="qtop"><span class="muted">${i + 1} / ${list.length}　${esc(q.src)}</span><button class="btn" data-quit>結束</button></div>
     <div class="bar"><i style="width:${(i + (done ? 1 : 0)) / list.length * 100}%"></i></div>
     <p class="stem${q.word ? " word" : ""}" lang="en">${stemHTML(q.stem)}</p>
     <div class="opts">${q.opts.map((o, k) => {
       const c = !done ? "" : k === q.ans ? "ok" : k === picked ? "bad" : "";
-      return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : ""}><span class="abc">(${"ABCD"[k]})</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
+      return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : ""}><span class="abc">${"ABCD"[k]}</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
     }).join("")}</div>
-    ${done ? `<div class="after"><h3 role="status">${picked === q.ans ? "答對了" : `答錯了，正解是 (${"ABCD"[q.ans]})`}</h3>
+    ${done ? `<div class="after"><h3 role="status" class="${picked === q.ans ? "yes" : ""}">${picked === q.ans ? "答對了" : `答錯了，正解是 ${"ABCD"[q.ans]}`}</h3>
       ${q.note ? `<p>${esc(q.note)} <span class="muted">擬答，尚未審定</span></p>` : ""}
-      ${rel.length ? `<p class="muted" style="margin:0">字表裡的相關單字，點開看解釋</p><ul class="list">${rel.map(row).join("")}</ul>` : ""}
-      <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : ""}`;
+      ${rel.length ? `<p class="muted gap">字表裡的相關單字，點開看解釋</p><ul class="list">${rel.map(row).join("")}</ul>` : ""}
+      <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : ""}</div>`;
   if (done) { const n = $("#next"); n.focus({ preventScroll: true }); }
   else window.scrollTo(0, 0);
 }
@@ -138,14 +157,15 @@ function next() {
   if (++run.i < run.list.length) { run.picked = null; return renderQ(); }
   run.done = true;
   const ws = [...new Set(run.miss.flatMap(q => q.word ? [q.word] : wordsIn(q)))];
-  $("#v-quiz").innerHTML = `<h2>這回的結果</h2><p class="score">${run.right} / ${run.list.length}</p>
-    <div class="acts">${run.miss.length ? '<button class="btn main" data-redo>重做答錯的題目</button>' : ""}<button class="btn" data-quit>回練習選單</button></div>
-    ${ws.length ? `<h3 style="margin-top:28px">答錯題目裡的單字</h3><ul class="list">${ws.map(row).join("")}</ul>` : ""}`;
+  $("#v-quiz").innerHTML = `<div class="quiz"><div class="result"><h2>這回的結果</h2><p class="score">${run.right}<small> / ${run.list.length}</small></p>
+    <div class="acts">${run.miss.length ? '<button class="btn main" data-redo>重做答錯的題目</button>' : ""}<button class="btn" data-quit>回練習選單</button></div></div>
+    ${ws.length ? `<h3>答錯題目裡的單字</h3><ul class="list">${ws.map(row).join("")}</ul>` : ""}</div>`;
   window.scrollTo(0, 0);
 }
 
 /* ---------- 導覽與事件 ---------- */
 function show(tab) {
+  $("#hero").hidden = tab !== "words";
   ["words", "quiz", "saved"].forEach(t => {
     $("#v-" + t).hidden = t !== tab;
     t === tab ? $("#tab-" + t).setAttribute("aria-current", "page") : $("#tab-" + t).removeAttribute("aria-current");
@@ -166,12 +186,17 @@ document.addEventListener("click", e => {
   else if (d.star) {
     saved.has(d.star) ? saved.delete(d.star) : saved.add(d.star);
     store("saved", saved); count();
-    document.querySelectorAll(`[data-star="${CSS.escape(d.star)}"]`).forEach(s => { s.setAttribute("aria-pressed", saved.has(d.star)); s.textContent = saved.has(d.star) ? "★" : "☆"; });
+    document.querySelectorAll(`[data-star="${CSS.escape(d.star)}"]`).forEach(s => { s.setAttribute("aria-pressed", saved.has(d.star)); });
   }
   else if (d.open) {
     const li = b.closest("li"), old = $(".detail", li);
     old ? old.remove() : li.insertAdjacentHTML("beforeend", detail(byWord.get(d.open)));
     b.setAttribute("aria-expanded", !old);
+  }
+  else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
+  else if (d.find) {
+    ["#f-school", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
+    $(`#list [data-open="${CSS.escape(d.find)}"]`).click(); $("#v-words").scrollIntoView({ block: "center" });
   }
   else if (d.say) say(d.say);
   else if (d.drill) start(examsOf.get(d.drill));
@@ -190,4 +215,4 @@ $("#q").addEventListener("input", renderList);
 ["#f-school", "#f-lv"].forEach(s => $(s).addEventListener("change", renderList));
 $("#f-hide").addEventListener("change", e => $("#list").classList.toggle("hide", e.target.checked));
 
-count(); renderList(); show("words");
+count(); renderToday(); renderList(); show("words");
