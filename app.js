@@ -38,9 +38,14 @@ questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get
 /* ---------- 單字列 ---------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>';
 const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${STAR}</button>`;
-const lvName = w => (w.lv.match(/研所必備|高頻|GRE|108|冷僻/) || [""])[0].replace("108", "108 新增").replace("冷僻", "冷僻字");
+// 資料裡的「Level 5 (GRE)」等備註只顯示 Level；高頻另外成為一個標籤
+const labels = w => {
+  const lv = (w.lv.match(/Level \d/) || [])[0];
+  return [lv ? "高中 " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(w.lv.includes("高頻") ? ["高頻"] : [])];
+};
+const labelHTML = w => labels(w).map(t => `<span class="lv${t === "高頻" ? " hot" : ""}">${esc(t)}</span>`).reverse().join("");
 const row = w => `<li><div class="row">
-  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lv${lvName(w) === "高頻" ? " hot" : ""}">${lvName(w)}</span></button>${star(w)}</div></li>`;
+  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${labelHTML(w)}</span></button>${star(w)}</div></li>`;
 function detail(w) {
   const ex = w.ex.split(/\n+/).filter(s => s.trim()).map(s => {
     const real = s.includes("[原題]");
@@ -51,7 +56,7 @@ function detail(w) {
     <dt>英英</dt><dd lang="en">${esc(w.en)}</dd>
     ${w.der ? `<dt>衍生字</dt><dd lang="en">${esc(w.der)}</dd>` : ""}
     <dt>例句</dt><dd>${ex}</dd>
-    <dt>出處</dt><dd>${esc(w.year)} ${esc(w.school.join("、"))}，${esc(w.lv)}</dd></dl>
+    <dt>出處</dt><dd>${esc(w.year)} ${esc(w.school.join("、"))}，${esc(labels(w).join("、"))}</dd></dl>
     <div class="acts"><button class="btn" data-say="${esc(w.w)}">聽發音</button>${n ? `<button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button>` : ""}</div></div>`;
 }
 
@@ -93,15 +98,26 @@ function count() { $("#saved-n").textContent = saved.size || ""; }
 
 /* ---------- 練習 ---------- */
 let run = null;
+const LIMIT = 5; // 單字快測每題秒數
+let ticker = 0;
+const stopTimer = () => { clearInterval(ticker); ticker = 0; };
+function startTimer() {
+  const end = Date.now() + LIMIT * 1000;
+  ticker = setInterval(() => {
+    const left = end - Date.now();
+    if (left <= 0) return pick(-1); // 時間到，算答錯
+    $("#sec").textContent = Math.ceil(left / 1000);
+  }, 100);
+}
 function renderMenu() {
-  run = null;
+  run = null; stopTimer();
   $("#v-quiz").innerHTML = `<h2>選一種練習</h2><div class="menu">
     <div class="panel"><h3>考古題</h3><p>115 學年度台大、政大的單字原題，每題附線索與相關單字。</p>
       <p class="big">${questions.length}<small>題</small></p>
       <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option>${EXAMS.map(e => `<option value="${e.id}">${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</select></label>
       <label>題數 <select id="exam-n"><option>10</option><option>20</option><option value="999">全部</option></select></label></div>
       <button class="btn" data-go="exam">開始考古題</button></div>
-    <div class="panel b"><h3>單字快測</h3><p>看英文選中文，從全部單字隨機出題。</p>
+    <div class="panel b"><h3>單字快測</h3><p>看英文選中文，每題限時 ${LIMIT} 秒，時間到算答錯。</p>
       <p class="big">10<small>題一回</small></p>
       <button class="btn" data-go="vocab">開始快測</button></div></div>`;
 }
@@ -129,21 +145,23 @@ const starters = {
 
 const stemHTML = s => esc(s).replace(/\*(.+?)\*/g, "<strong><u>$1</u></strong>").replace("___", '<span aria-label="空格">______</span>');
 function renderQ() {
+  stopTimer();
   const { list, i, picked } = run, q = list[i], done = picked !== null;
   const rel = done ? (q.word ? [q.word] : wordsIn(q)) : [];
   $("#v-quiz").innerHTML = `<div class="quiz"><div class="qtop"><span class="muted">${i + 1} / ${list.length}　${esc(q.src)}</span><button class="btn" data-quit>結束</button></div>
     <div class="bar"><i style="width:${(i + (done ? 1 : 0)) / list.length * 100}%"></i></div>
+    ${q.word && !done ? `<div class="timer" role="timer" aria-label="剩餘秒數"><b id="sec">${LIMIT}</b><span><i style="animation-duration:${LIMIT}s"></i></span></div>` : ""}
     <p class="stem${q.word ? " word" : ""}" lang="en">${stemHTML(q.stem)}</p>
     <div class="opts">${q.opts.map((o, k) => {
       const c = !done ? "" : k === q.ans ? "ok" : k === picked ? "bad" : "";
       return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : ""}><span class="abc">${"ABCD"[k]}</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
     }).join("")}</div>
-    ${done ? `<div class="after"><h3 role="status" class="${picked === q.ans ? "yes" : ""}">${picked === q.ans ? "答對了" : `答錯了，正解是 ${"ABCD"[q.ans]}`}</h3>
+    ${done ? `<div class="after"><h3 role="status" class="${picked === q.ans ? "yes" : ""}">${picked === q.ans ? "答對了" : `${picked < 0 ? "時間到" : "答錯了"}，正解是 ${"ABCD"[q.ans]}`}</h3>
       ${q.note ? `<p>${esc(q.note)} <span class="muted">擬答，尚未審定</span></p>` : ""}
       ${rel.length ? `<p class="muted gap">字表裡的相關單字，點開看解釋</p><ul class="list">${rel.map(row).join("")}</ul>` : ""}
       <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : ""}</div>`;
   if (done) { const n = $("#next"); n.focus({ preventScroll: true }); }
-  else window.scrollTo(0, 0);
+  else { window.scrollTo(0, 0); if (q.word) startTimer(); }
 }
 function pick(k) {
   if (!run || run.done || run.picked !== null) return;
@@ -166,7 +184,7 @@ function next() {
 /* ---------- 導覽與事件 ---------- */
 function show(tab) {
   $("#hero").hidden = tab !== "words";
-  ["words", "quiz", "saved"].forEach(t => {
+  ["words", "quiz", "saved", "guide"].forEach(t => {
     $("#v-" + t).hidden = t !== tab;
     t === tab ? $("#tab-" + t).setAttribute("aria-current", "page") : $("#tab-" + t).removeAttribute("aria-current");
   });

@@ -14,11 +14,12 @@
 <body>
 <header>
   <div class="wrap head">
-    <p class="brand"><img src="avatar.png" alt="" width="40" height="40">台政研所單字</p>
+    <p class="brand"><img src="avatar.png" alt="" width="40" height="40"><span>台政研所單字</span></p>
     <nav aria-label="主選單">
       <button id="tab-words" data-tab="words">查單字</button>
       <button id="tab-quiz" data-tab="quiz">練習</button>
       <button id="tab-saved" data-tab="saved">收藏 <span id="saved-n"></span></button>
+      <button id="tab-guide" data-tab="guide">說明</button>
     </nav>
   </div>
 </header>
@@ -37,7 +38,7 @@
   <section id="v-words">
     <div class="filters">
       <label>學校 <select id="f-school"><option value="">全部</option><option>台大</option><option>政大</option></select></label>
-      <label>難度 <select id="f-lv"><option value="">全部</option><option>研所必備</option><option>高頻</option><option>GRE</option><option value="108">108 課綱新增</option><option>冷僻</option></select></label>
+      <label>難度 <select id="f-lv"><option value="">全部</option><option value="Level 5">高中 Level 5</option><option value="Level 6">高中 Level 6</option><option>研所必備</option><option>高頻</option><option value="冷僻">冷僻字</option></select></label>
       <label class="check"><input id="f-hide" type="checkbox"> 遮住中文</label>
       <p id="count" class="muted" role="status"></p>
     </div>
@@ -46,6 +47,41 @@
   </section>
   <section id="v-quiz" hidden></section>
   <section id="v-saved" hidden></section>
+  <section id="v-guide" class="guide" hidden>
+    <h2>怎麼用這個網站備考</h2>
+    <ol class="steps">
+      <li><h3>先熟記高中 6000 單</h3><p>台大、政大的單字題，約有 6 成以上的選項在這個範圍內。大考中心把 108 課綱的單字分成 6 個 Level，每個約 1000 字。</p><p><a href="https://www.ceec.edu.tw/files/file_pool/1/0k213571061045122620/%E9%AB%98%E4%B8%AD%E8%8B%B1%E6%96%87%E5%8F%83%E8%80%83%E8%A9%9E%E5%BD%99%E8%A1%A8%28111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%29.pdf" target="_blank" rel="noopener">打開大考中心詞彙表（PDF）</a></p></li>
+      <li><h3>多看 Level 5、6</h3><p>這兩級的詞彙尤其需要多看。在「查單字」把難度選成高中 Level 5 或 Level 6，就能看到本站收錄的字。</p></li>
+      <li><h3>再背 6000 單以外的字</h3><p>最後用本站的「研所必備」單字，補上高中範圍外的部分，並用考古題確認自己真的會用。</p></li>
+    </ol>
+    <div class="cols">
+      <div>
+        <h3>標籤代表什麼</h3>
+        <dl class="tags">
+          <dt><span class="lv">高中 Level 5</span> <span class="lv">高中 Level 6</span></dt><dd>在高中 6000 單範圍內，但屬於 108 課綱新增、難度達 GRE 層級，或研究所考試特別常考的字。</dd>
+          <dt><span class="lv hot">高頻</span></dt><dd>在研究所考試中特別常出現，建議優先背。</dd>
+          <dt><span class="lv">研所必備</span></dt><dd>高中 6000 單範圍外，建議好好背熟的字。</dd>
+          <dt><span class="lv">冷僻字</span></dt><dd>高中 6000 單範圍外，較少見的字。</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>操作方式</h3>
+        <ul class="tips">
+          <li><b>找單字</b>：輸入英文、中文或衍生字，也可以用學校和難度篩選，或點字母跳轉。</li>
+          <li><b>看解釋</b>：點一下單字，會展開英英解釋、衍生字、例句，以及相關考古題。</li>
+          <li><b>自我測驗</b>：勾選「遮住中文」，先回想意思，再點開確認。</li>
+          <li><b>做考古題</b>：可以選一份試卷，或全部混合隨機出題。</li>
+          <li><b>單字快測</b>：看英文選中文，一回最多 10 題，每題限時 5 秒，時間到算答錯。</li>
+          <li><b>複習</b>：點星星收藏單字；答錯的考古題會自動存進「收藏」頁，答對後移除。</li>
+        </ul>
+        <p class="muted">收藏與錯題只存在你目前使用的瀏覽器，清除瀏覽資料後會消失。</p>
+      </div>
+    </div>
+    <div class="about">
+      <img src="avatar.png" alt="" width="88" height="88">
+      <div><h3>整理者：李碩</h3><p>美國 Indiana University 英語教學碩士，政大新聞與英文雙主修，現為<a href="https://www.gre-info.com.tw/" target="_blank" rel="noopener">留學補教老師</a>。長期在 <a href="https://www.instagram.com/shuoleegre/" target="_blank" rel="noopener">Instagram</a> 分享學術單字，並開設線上課<a href="https://url.wordup.com.tw/BgGNY" target="_blank" rel="noopener">《高階單字應用腦》</a>。</p></div>
+    </div>
+  </section>
 </main>
 <footer>
   <div class="wrap">

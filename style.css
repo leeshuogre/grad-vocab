@@ -77,6 +77,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .open small { color: var(--muted); font-size: 14px; margin-inline-start: 8px; }
 .lv { font-size: 13px; line-height: 1; padding: 6px 10px; border-radius: 12px; background: var(--soft); color: var(--muted); white-space: nowrap; }
 .row:hover .lv { background: var(--bg); }
+.lvs { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
 .lv.hot { background: var(--clay); color: #fff; }
 .star { width: 52px; height: 52px; flex: none; border: 0; background: none; padding: 13px; }
 .star svg { display: block; width: 26px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; }
@@ -133,14 +134,38 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .score { font-size: 84px; font-weight: 900; line-height: 1.15; }
 .score small { font-size: 30px; }
 
+.timer { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.timer b { width: 28px; font-size: 30px; font-weight: 900; line-height: 1; color: var(--accent); text-align: center; }
+.timer span { flex: 1; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.timer i { display: block; height: 100%; border-radius: 6px; background: var(--accent); transform-origin: left; animation: drain linear forwards; }
+@keyframes drain { to { transform: scaleX(0); } }
+
 /* 收藏 */
 .block { margin-bottom: 44px; }
 .block > .muted { margin-top: 4px; }
 .block .list { margin-top: 14px; }
 .empty { margin-top: 16px; padding: 32px 24px; border-radius: 22px; background: var(--soft); text-align: center; }
 
+/* 使用說明 */
+.guide a { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
+.steps { list-style: none; counter-reset: s; margin: 24px 0 44px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.steps li { counter-increment: s; padding: 26px; border-radius: 24px; background: var(--head); }
+.steps li::before { content: counter(s); display: block; font-size: 52px; font-weight: 900; line-height: 1; margin-bottom: 14px; }
+.steps li:first-child { background: var(--clay); color: #fff; }
+.steps li:first-child a { color: #fff; }
+.steps h3 { font-size: 21px; font-weight: 900; margin-bottom: 6px; }
+.steps p + p { margin-top: 10px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.cols h3 { font-size: 22px; font-weight: 900; margin-bottom: 14px; }
+.tags, .tips { margin: 0; padding: 0; list-style: none; }
+.tags dt { display: flex; gap: 6px; }
+.tags dd { margin: 6px 0 18px; }
+.tips li { margin-bottom: 12px; }
+.about { display: flex; align-items: center; gap: 22px; margin-top: 36px; padding: 26px; border-radius: 24px; background: var(--soft); }
+.about img { flex: none; border-radius: 50%; }
+
 @media (max-width: 760px) {
-  .hero-in, .menu { grid-template-columns: minmax(0, 1fr); }
+  .hero-in, .menu, .steps, .cols { grid-template-columns: minmax(0, 1fr); }
   .hero-in { gap: 18px; padding-block: 16px 26px; }
   .lead { margin: 6px 0 16px; font-size: 16px; }
   .today { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 14px 18px; border-radius: 20px; }
@@ -158,11 +183,12 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .wrap { padding-inline: 16px; }
   .az { justify-content: flex-start; margin-inline: -16px; padding-inline: 10px; }
   .open { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 4px; }
-  .open .zh { grid-row: 2; } .open .lv { grid-area: 1 / 2 / span 2; }
+  .open .zh { grid-row: 2; } .open .lvs { grid-area: 1 / 2 / span 2; flex-direction: column; align-items: flex-end; gap: 4px; }
   .detail { padding: 16px; }
   .detail dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .detail dd { margin-bottom: 10px; }
+  .about { align-items: flex-start; padding: 20px; gap: 14px; } .about img { width: 56px; height: 56px; }
   .stem { padding: 18px; font-size: 18px; }
   .stem.word { font-size: 32px; padding-block: 32px; }
 }
-@media (max-width: 380px) { .brand img { display: none; } }
+@media (max-width: 460px) { .brand span { display: none; } }
