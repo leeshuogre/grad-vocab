@@ -159,14 +159,23 @@ function renderQ() {
     <p class="stem${q.word ? " word" : ""}" lang="en">${stemHTML(q.stem)}</p>
     <div class="opts">${q.opts.map((o, k) => {
       const c = !done ? "" : k === q.ans ? "ok" : k === picked ? "bad" : "";
-      return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : ""}><span class="abc">${"ABCD"[k]}</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
+      return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : q.word ? "" : 'aria-pressed="false"'}><span class="abc">${"ABCD"[k]}</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
     }).join("")}</div>
     ${done ? `<div class="after"><h3 role="status" class="${picked === q.ans ? "yes" : ""}">${picked === q.ans ? "答對了" : `${picked < 0 ? "時間到" : "答錯了"}，正解是 ${"ABCD"[q.ans]}`}</h3>
       ${q.note ? `<p>${esc(q.note)} <span class="muted">擬答，尚未審定</span></p>` : ""}
       ${rel.length ? `<p class="muted gap">字表裡的相關單字，點開看解釋</p><ul class="list">${rel.map(row).join("")}</ul>` : ""}
-      <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : ""}</div>`;
+      <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : q.word ? "" : `<div class="foot"><button class="btn main" id="confirm" disabled>先選一個答案</button></div>`}</div>`;
   if (done) { const n = $("#next"); n.focus({ preventScroll: true }); }
   else { window.scrollTo(0, 0); if (q.word) startTimer(); }
+}
+// 考古題：先選，按「確定答案」才對答案；單字快測限時，選了就直接對答案
+function choose(k) {
+  if (!run || run.done || run.picked !== null) return;
+  const q = run.list[run.i]; if (k >= q.opts.length) return;
+  if (q.word) return pick(k);
+  run.sel = k;
+  document.querySelectorAll("#v-quiz .opt").forEach((o, i) => o.setAttribute("aria-pressed", i === k));
+  const c = $("#confirm"); c.disabled = false; c.textContent = `確定答案 ${"ABCD"[k]}`;
 }
 function pick(k) {
   if (!run || run.done || run.picked !== null) return;
@@ -177,7 +186,7 @@ function pick(k) {
   store("wrong", wrong); renderQ();
 }
 function next() {
-  if (++run.i < run.list.length) { run.picked = null; return renderQ(); }
+  if (++run.i < run.list.length) { run.picked = run.sel = null; return renderQ(); }
   run.done = true;
   const ws = [...new Set(run.miss.flatMap(q => q.word ? [q.word] : wordsIn(q)))];
   $("#v-quiz").innerHTML = `<div class="quiz"><div class="result"><h2>這回的結果</h2><p class="score">${run.right}<small> / ${run.list.length}</small></p>
@@ -224,7 +233,8 @@ document.addEventListener("click", e => {
   else if (d.say) say(d.say);
   else if (d.drill) start(examsOf.get(d.drill));
   else if (d.go) starters[d.go]();
-  else if (d.pick) pick(+d.pick);
+  else if (d.pick) choose(+d.pick);
+  else if (b.id === "confirm") pick(run.sel);
   else if (b.id === "next") next();
   else if ("redo" in d) start(shuffle(run.miss));
   else if ("quit" in d) { renderMenu(); window.scrollTo(0, 0); }
@@ -232,7 +242,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if ($("#v-quiz").hidden || !run || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = "1234".includes(e.key) ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
-  if (e.key.length === 1 && k >= 0) pick(k);
+  if (e.key.length === 1 && k >= 0) { choose(k); const c = $("#confirm"); if (c) c.focus({ preventScroll: true }); } // 接著按 Enter 即可確定
 });
 $("#q").addEventListener("input", renderList);
 ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).addEventListener("change", renderList));

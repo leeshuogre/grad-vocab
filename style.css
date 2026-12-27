@@ -117,6 +117,9 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .opt { display: flex; align-items: flex-start; gap: 14px; min-height: 60px; padding: 13px 18px 13px 14px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--bg); text-align: start; line-height: 32px; }
 .opt > span:nth-child(2) { line-height: 1.55; padding-top: 3px; }
 .opt:not(:disabled):hover { border-color: var(--accent); }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); } .opt[aria-pressed="true"] .abc { background: var(--accent); color: var(--on-accent); }
+.opts + .foot { margin-top: 10px; }
+.foot .btn:disabled { background: var(--soft); border-color: var(--soft); color: inherit; cursor: default; filter: none; }
 .opt:disabled { color: inherit; cursor: default; }
 .abc { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--soft); text-align: center; font-weight: 700; }
 .mark { margin-inline-start: auto; font-weight: 700; flex: none; }
