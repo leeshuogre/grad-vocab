@@ -112,7 +112,7 @@ function renderList() {
 function renderToday() {
   const d = new Date(), pool = WORDS.filter(w => w.ex.includes("[原題]"));
   const w = pool[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * 17 % pool.length];
-  $("#today").innerHTML = `<p>今日單字</p><strong lang="en">${esc(w.w)}</strong><p>${esc(w.zh)}</p>
+  $("#today").innerHTML = `<p>今日單字</p><strong lang="en">${esc(w.w)}<small>${esc(w.pos)}</small></strong><p>${esc(w.zh)}</p>
     <p class="ex" lang="en">${mark(w, w.ex.split("\n")[0].replace("[原題]", "").trim())}</p>
     <div class="acts"><button class="btn" data-find="${esc(w.w)}">看解釋</button></div>`;
 }

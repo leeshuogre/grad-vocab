@@ -48,6 +48,7 @@ h1 span { display: inline-block; }
 .today { background: var(--brown); color: var(--cream); border-radius: 24px; padding: 24px 26px; }
 .today > p:first-child { font-size: 14px; color: #e9c3a8; }
 .today strong { display: block; font-size: 36px; font-weight: 900; line-height: 1.25; }
+.today strong small { margin-inline-start: 10px; font-size: 16px; font-weight: 400; color: #e9c3a8; }
 .today .ex { margin-top: 12px; font-size: 15px; }
 .today .acts { margin-top: 16px; }
 .today .btn { background: none; border-color: #a58f82; }
