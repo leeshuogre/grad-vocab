@@ -39,6 +39,8 @@ questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get
 
 /* ---------- 單字列 ---------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>';
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
+const speaker = w => `<button class="say" data-say="${esc(w.w)}" aria-label="聽 ${esc(w.w)} 的發音" title="聽發音">${SPK}</button>`;
 const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${STAR}</button>`;
 // 資料裡的「Level 5 (GRE)」等備註只顯示 Level；高頻另外成為一個標籤
 // 高頻：字表已標高頻，或在 112–115 學年度考過 2 年以上（冷僻字除外）
@@ -50,7 +52,7 @@ const labels = w => {
 };
 const labelHTML = w => labels(w).map(t => `<span class="lv${t === "高頻" ? " hot" : ""}">${esc(t)}</span>`).reverse().join("");
 const row = w => `<li><div class="row">
-  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${labelHTML(w)}</span></button>${star(w)}</div></li>`;
+  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${labelHTML(w)}</span></button>${speaker(w)}${star(w)}</div></li>`;
 function detail(w) {
   const ex = w.ex.split(/\n+/).filter(s => s.trim()).map(s => {
     const real = s.includes("[原題]");
@@ -62,7 +64,7 @@ function detail(w) {
     ${w.der ? `<dt>衍生字</dt><dd lang="en">${esc(w.der).replace(/\n/g, "<br>")}</dd>` : ""}
     <dt>例句</dt><dd>${ex}</dd>
     <dt>出處</dt><dd>${w.year.length ? `${esc(w.school.join("、"))}，${w.year.join("、")} 學年度` : "字表未標年度"}</dd></dl>
-    <div class="acts"><button class="btn" data-say="${esc(w.w)}">聽發音</button>${n ? `<button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button>` : ""}</div></div>`;
+    ${n ? `<div class="acts"><button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button></div>` : ""}</div>`;
 }
 
 function renderList() {
@@ -214,8 +216,8 @@ const voicesReady = () => new Promise(done => {
   S.addEventListener("voiceschanged", done, { once: true }); setTimeout(done, 1500);
 });
 async function say(t, btn) {
-  const box = btn.parentElement, old = $(".novoice", box); if (old) old.remove();
-  const fail = () => { if (!$(".novoice", box)) box.insertAdjacentHTML("beforeend", '<p class="novoice" role="status">這個瀏覽器無法播放發音，請改用 Chrome、Edge 或 Safari 開啟。</p>'); };
+  const box = btn.closest("li"), old = $(".novoice", box); if (old) old.remove();
+  const fail = () => { if (!$(".novoice", box)) $(".row", box).insertAdjacentHTML("afterend", '<p class="novoice" role="status">這個瀏覽器無法播放發音，請改用 Chrome、Edge 或 Safari 開啟。</p>'); };
   if (!("speechSynthesis" in window)) return fail();
   if (!speechSynthesis.getVoices().length) await voicesReady(); // 有清單就不等，iOS 需要在點擊當下播放
   const S = speechSynthesis, en = S.getVoices().filter(v => /^en\b/i.test(v.lang));
@@ -223,8 +225,8 @@ async function say(t, btn) {
   u.voice = en.find(v => /US/i.test(v.lang) && v.localService) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
   u.lang = u.voice ? u.voice.lang : "en-US"; u.rate = .9;
   let started = false; // 無法播放的瀏覽器會直接結束，不會觸發 start
-  u.onstart = () => { started = true; const m = $(".novoice", box); if (m) m.remove(); };
-  u.onend = u.onerror = () => { if (!started && utter === u) fail(); };
+  u.onstart = () => { started = true; btn.classList.add("on"); const m = $(".novoice", box); if (m) m.remove(); };
+  u.onend = u.onerror = () => { btn.classList.remove("on"); if (!started && utter === u) fail(); };
   setTimeout(() => { if (!started && utter === u) fail(); }, 4000);
   // cancel 後立刻 speak，Chrome 可能不出聲，所以稍等一下
   if (S.speaking || S.pending) { S.cancel(); setTimeout(() => S.speak(u), 80); } else S.speak(u);

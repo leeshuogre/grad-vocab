@@ -79,8 +79,10 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .row:hover .lv:not(.hot) { background: var(--bg); }
 .lvs { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
 .lv.hot { background: var(--clay); color: #fff; }
-.star { width: 52px; height: 52px; flex: none; border: 0; background: none; padding: 13px; }
-.star svg { display: block; width: 26px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; }
+.star, .say { width: 52px; height: 52px; flex: none; border: 0; background: none; padding: 13px; }
+.say { width: 44px; padding-inline: 9px; }
+.star svg, .say svg { display: block; width: 26px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.say:hover svg, .say.on svg { stroke: var(--accent); } .say.on svg path:first-child { fill: var(--accent); }
 .star[aria-pressed=true] svg { fill: var(--accent); stroke: var(--accent); }
 .hide .zh { background: var(--line); color: transparent; border-radius: 6px; justify-self: start; }
 .hide .open[aria-expanded=true] .zh { background: none; color: inherit; }
@@ -200,4 +202,4 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-.novoice { flex-basis: 100%; margin: 4px 0 0; color: var(--bad); }
+.novoice { margin: 0 12px 12px; color: var(--bad); }
