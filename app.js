@@ -215,7 +215,13 @@ const SHOW_RATE = false; // 改成 true 就公布答錯率，高錯題也改用�
 const PRESET_HARD = [
   "ntu-115-a-29", "ntu-115-a-31", "ntu-115-b-8", "ntu-115-b-9", "nccu-115-a-2", "nccu-115-a-6",
   "ntu-114-a-7", "ntu-114-a-19", "ntu-114-b-1", "ntu-114-b-9", "ntu-113-a-1", "ntu-113-a-4", "ntu-113-b-5",
-  "ntu-112-a-4", "ntu-112-a-9", "ntu-112-b-11", "ntu-112-b-13", "nccu-112-b-1", "nccu-112-b-3", "nccu-112-b-5"
+  "ntu-112-a-4", "ntu-112-a-9", "ntu-112-b-11", "ntu-112-b-13", "nccu-112-b-1", "nccu-112-b-3", "nccu-112-b-5",
+  "ntu-115-a-33", "ntu-115-a-34", "ntu-115-a-44", "ntu-115-a-45", "ntu-115-b-3", "ntu-115-b-4", "ntu-115-b-15", "ntu-115-b-20", "ntu-115-b-46",
+  "nccu-115-a-4", "nccu-115-a-10", "nccu-115-b-10",
+  "ntu-114-a-9", "ntu-114-a-10", "ntu-114-a-11", "ntu-114-b-8", "ntu-114-b-11", "ntu-114-b-12", "ntu-114-b-27", "nccu-114-b-5", "nccu-114-b-12",
+  "ntu-113-a-3", "ntu-113-a-7", "ntu-113-a-8", "ntu-113-a-45", "ntu-113-b-2", "nccu-113-a-2", "nccu-113-a-26", "nccu-113-b-35",
+  "ntu-112-a-7", "ntu-112-a-17", "ntu-112-b-2", "ntu-112-b-4", "ntu-112-b-5", "ntu-112-b-10", "ntu-112-b-12",
+  "nccu-112-a-14", "nccu-112-b-2", "nccu-112-b-4", "nccu-112-b-6"
 ];
 const answered = load("answered"); // 每個瀏覽器每題只送第一次作答
 let stats = {};
@@ -228,7 +234,7 @@ function rateOf(q) {
 const hardest = () => questions.map(q => [q, rateOf(q)]).filter(x => x[1] && x[1].rate >= .3).sort((a, b) => b[1].rate - a[1].rate).map(x => x[0]);
 function hardList() { // 沒公布或資料不足時用預選題
   const real = SHOW_RATE ? hardest() : [];
-  return real.length >= 5 ? { list: real, note: "從答錯率最高的開始" } : { list: shuffle(PRESET_HARD.map(id => qById.get(id)).filter(Boolean)), note: "預選" };
+  return shuffle(real.length >= 5 ? real : PRESET_HARD.map(id => qById.get(id)).filter(Boolean)); // 每次隨機抽，避免作答集中在特定題目
 }
 async function loadStats() {
   if (!STATS_URL || !SHOW_RATE) return;
@@ -249,12 +255,11 @@ function rateHTML(q) {
 }
 
 function renderMenu() {
-  const hard = hardList();
   run = null; stopTimer();
   $("#v-quiz").innerHTML = `<h2>選一種練習</h2><div class="menu">
     <div class="panel"><h3>考古題</h3><p>112–115 學年度台大、政大的單字原題，每題附線索與相關單字。</p>
       <p class="big">${questions.length}<small>題</small></p>
-      <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option><option value="hard">高錯題（${hard.list.length} 題，${hard.note}）</option>${[...new Set(EXAMS.map(e => e.year))].map(y => `<optgroup label="${y} 學年度">${EXAMS.filter(e => e.year === y).map(e => `<option value="${e.id}">${y} ${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option><option value="hard">高錯題</option>${[...new Set(EXAMS.map(e => e.year))].map(y => `<optgroup label="${y} 學年度">${EXAMS.filter(e => e.year === y).map(e => `<option value="${e.id}">${y} ${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</optgroup>`).join("")}</select></label>
       <label>題數 <select id="exam-n"><option>10</option><option>20</option><option value="999">全部</option></select></label></div>
       <button class="btn" data-go="exam">開始考古題</button></div>
     <div class="panel b"><h3>單字快測</h3><p>看英文選中文，每題限時 ${LIMIT} 秒，時間到算答錯。</p>
@@ -275,7 +280,7 @@ function start(list) {
 const starters = {
   exam: () => {
     const id = $("#exam").value, n = +$("#exam-n").value;
-    if (id === "hard") return start(hardList().list.slice(0, n));
+    if (id === "hard") return start(hardList().slice(0, n));
     const pool = questions.filter(q => !id || q.exam === id);
     start(n >= pool.length && id ? pool : shuffle(pool).slice(0, n)); // 整份試卷依原題號
   },
