@@ -207,10 +207,17 @@ function show(tab) {
   window.scrollTo(0, 0);
 }
 let utter = null; // 保留參照，避免 Chrome 播到一半被回收
-function say(t, btn) {
+// 語音清單是非同步載入，剛開頁面時可能還是空的，最多等 1.5 秒
+const voicesReady = () => new Promise(done => {
+  const S = speechSynthesis;
+  if (S.getVoices().length) return done();
+  S.addEventListener("voiceschanged", done, { once: true }); setTimeout(done, 1500);
+});
+async function say(t, btn) {
   const box = btn.parentElement, old = $(".novoice", box); if (old) old.remove();
   const fail = () => { if (!$(".novoice", box)) box.insertAdjacentHTML("beforeend", '<p class="novoice" role="status">這個瀏覽器沒有英文語音，請改用 Chrome、Edge 或 Safari 開啟。</p>'); };
   if (!("speechSynthesis" in window)) return fail();
+  if (!speechSynthesis.getVoices().length) await voicesReady(); // 有清單就不等，iOS 需要在點擊當下播放
   const S = speechSynthesis, en = S.getVoices().filter(v => /^en\b/i.test(v.lang));
   const u = utter = new SpeechSynthesisUtterance(t);
   u.voice = en.find(v => /US/i.test(v.lang) && v.localService) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
