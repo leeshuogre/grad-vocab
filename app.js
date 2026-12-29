@@ -118,7 +118,7 @@ function renderToday() {
     <div class="acts"><button class="btn" data-find="${esc(w.w)}">看解釋</button></div>`;
 }
 
-// 下載與匯入字表：PDF 上的連結把單字放在網址 #add= 後面，點開就能匯入
+// 下載與匯入字表：選擇字表 PDF 就能讀回單字與熟悉度。舊字表上的 #add= 連結仍可使用
 let making = false, importing = false, incoming = null, incomingLv = new Map(), notice = "";
 const LEVELS = ["低", "中", "高"], NONE = "未標";
 const levelOf = w => level.get(w.w) || NONE;
@@ -137,7 +137,7 @@ function setLevel(b) {
   b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", on && x === b));
   $("#lv-saved").innerHTML = levelOptions(); // 單字先留在畫面上，方便改回來
 }
-const PDF_V = "f2526293"; // 由 stamp.sh 更新
+const PDF_V = "6db63d76"; // 由 stamp.sh 更新
 const asset = f => `pdf/${f}?v=${PDF_V}`;
 const loadScript = f => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = asset(f); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s);
@@ -149,8 +149,8 @@ async function downloadList() {
     if (!window.PDFLib) await loadScript("pdf-lib.min.js");
     if (!window.fontkit) await loadScript("fontkit.min.js");
     if (!window.makeSheet) await loadScript("sheet.js");
-    const ws = savedWords(), link = location.origin + location.pathname + "#add=" + ws.map(w => encodeURIComponent(w.w)).join(",");
-    const bytes = await makeSheet({ link, asset, rows: ws.map(w => ({
+    const ws = savedWords();
+    const bytes = await makeSheet({ asset, rows: ws.map(w => ({
       w: w.w, pos: w.pos, level: level.get(w.w), zh: hideSaved ? "" : w.zh,
       ex: w.ex.split(/\n+/).filter(s => s.trim()).map(s => mark(w, s.replace("[原題]", "").trim()))
     })) });
@@ -227,7 +227,6 @@ const importHTML = () => {
   }
   return (notice ? `<p class="import" role="status">${notice}</p>` : "") + (importing ? `<div class="import"><p><b>有字表 PDF</b>：選擇檔案，單字和你在 PDF 上勾好的熟悉度會一起匯入。勾完要先存檔。</p>
       <div class="acts" style="margin-top:10px"><button class="btn" data-import="pick">選擇字表 PDF</button><input id="pdf-file" type="file" accept=".pdf,application/pdf" hidden></div>
-      <p class="muted" style="margin-top:8px">只要單字的話，也可以直接點 PDF 最上方的連結。</p>
       <p style="margin-top:12px"><label for="paste"><b>沒有 PDF</b>：在這裡輸入或貼上英文單字，一行一個，或用逗號分開。</label></p>
       <textarea id="paste" rows="4" autocapitalize="off" spellcheck="false"></textarea>
       <div class="acts"><button class="btn main" data-import="read">讀取單字</button><button class="btn" data-import="close">取消</button></div></div>` : "");

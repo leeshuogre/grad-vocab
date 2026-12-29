@@ -1,6 +1,6 @@
 /* 產生字表 PDF（A4）。按下載時才由 app.js 載入；rows：[{ w, pos, zh, level, ex: [HTML] }] */
-window.makeSheet = async function ({ rows, link, asset }) {
-  const { PDFDocument, PDFString, PDFHexString, PDFName, rgb, degrees } = PDFLib;
+window.makeSheet = async function ({ rows, asset }) {
+  const { PDFDocument, PDFHexString, PDFName, rgb, degrees } = PDFLib;
   const get = async f => { const r = await fetch(asset(f)); if (!r.ok) throw new Error(f); return r.arrayBuffer(); };
   const [a, b, bold, png] = await Promise.all(["a.ttf", "b.ttf", "bold.ttf", "watermark.png"].map(get));
   const doc = await PDFDocument.create();
@@ -11,7 +11,7 @@ window.makeSheet = async function ({ rows, link, asset }) {
   const mark = await doc.embedPng(png);
 
   const W = 595.28, H = 841.89, MX = 34, MY = 40, SIZE = 10.5, LINE = 15.4, PAD = 5, MARK = 312;
-  const BLACK = rgb(0, 0, 0), GREY = rgb(.35, .35, .35), RULE = rgb(.67, .67, .67), LINK = rgb(.54, .27, .11), PALE = rgb(.92, .92, .92), HANDLE = "@shuoleegre";
+  const BLACK = rgb(0, 0, 0), GREY = rgb(.35, .35, .35), RULE = rgb(.67, .67, .67), PALE = rgb(.92, .92, .92), HANDLE = "@shuoleegre";
   const fontOf = (c, isBold) => (isBold && F.bold.set.has(c.codePointAt(0)) ? F.bold : F.a.set.has(c.codePointAt(0)) ? F.a : F.b).font;
 
   // 文字先拆成 [{ t, b, i, u }]，再依字型切段
@@ -100,11 +100,7 @@ window.makeSheet = async function ({ rows, link, asset }) {
 
   newPage();
   text("台政研所單字：我的字表", MX, y - 15, { b: true, size: 16 }); y -= 24;
-  const x0 = text(`共 ${rows.length} 個單字`, MX, y - 11) + 12, x1 = text("點這裡，把這份字表加入收藏", x0, y - 11, { color: LINK });
-  page.drawLine({ start: { x: x0, y: y - 13.5 }, end: { x: x1, y: y - 13.5 }, thickness: .7, color: LINK });
-  page.node.addAnnot(doc.context.register(doc.context.obj({
-    Type: "Annot", Subtype: "Link", Rect: [x0, y - 16, x1, y + 2], Border: [0, 0, 0], A: { Type: "Action", S: "URI", URI: PDFString.of(link) }
-  })));
+  text("勾選熟悉度並存檔後，可以到網站的「收藏」匯入這份字表，更新熟悉度。", text(`共 ${rows.length} 個單字`, MX, y - 11) + 12, y - 11, { color: GREY });
   y -= 28; head();
 
   rows.forEach((r, k) => {

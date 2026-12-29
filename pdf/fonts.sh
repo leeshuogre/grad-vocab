@@ -4,7 +4,7 @@
 cd "$(dirname "$0")" || exit 1
 chars() { perl -CSD -Mutf8 -0777 -e '
   my $part=shift @ARGV; $_=<STDIN>;
-  my $fix="台政研所單字：我的字表共個單字點這裡，把這份字表加入收藏中文例句整理李碩（Instagram）。轉載請註明作者與來源，禁止商業使用熟悉度低中高、；—’‘“”…";
+  my $fix="台政研所單字：我的字表共個單字，勾選並存檔後可以到網站的「收藏」匯入這份字表更新中文例句整理李碩（Instagram）。轉載請註明作者與來源，禁止商業使用熟悉度低中高、；—’‘“”…";
   my (%c,%f); $f{chr $_}=1 for 32..126; $f{$_}=1 for split //,$fix;
   while(/"(?:w|pos|zh|ex)":"((?:[^"\\]|\\.)*)"/g){$c{$_}=1 for split //,$1}
   my @more=sort grep {!$f{$_} && ord>126} keys %c; my $h=int(@more/2);
