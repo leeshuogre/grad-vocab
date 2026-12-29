@@ -206,3 +206,28 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 :root[data-theme="dark"] { color-scheme: dark; }
 
 .novoice { margin: 0 12px 12px; color: var(--bad); }
+
+/* 匯入字表 */
+.import { margin-top: 16px; padding: 18px 20px; border-radius: 20px; background: var(--soft); }
+.import h3 { margin-top: 0; }
+.import textarea { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: inherit; font: inherit; }
+
+/* 列印字表 */
+#print { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  body { background: #fff; }
+  body > *:not(#print) { display: none !important; }
+  #print { display: block; color: #000; font-size: 10.5pt; line-height: 1.45; }
+  #print h1 { font-size: 16pt; margin: 0 0 4pt; }
+  #print a { color: #8a451d; }
+  #print table { width: 100%; margin: 8pt 0; border-collapse: collapse; }
+  #print th, #print td { padding: 5pt 6pt; border-bottom: .6pt solid #aaa; text-align: start; vertical-align: top; }
+  #print thead { display: table-header-group; }
+  #print tr { break-inside: avoid; }
+  #print td:first-child { color: #555; }
+  #print td:nth-child(2) { white-space: nowrap; }
+  #print .pzh { width: 24%; }
+  #print td p { margin: 0 0 3pt; }
+  #print .hit { color: inherit; }
+}

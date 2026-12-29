@@ -116,15 +116,79 @@ function renderToday() {
     <div class="acts"><button class="btn" data-find="${esc(w.w)}">看解釋</button></div>`;
 }
 
+// 列印與匯入字表：PDF 上的連結把單字放在網址 #add= 後面，點開就能匯入
+let importing = false, incoming = null, notice = "";
+const savedWords = () => inOrder(WORDS.filter(w => saved.has(w.w)), "saved");
+function printList() {
+  // 網址要和目前頁面不同（?list），否則存成 PDF 時會被當成頁內連結而遺失
+  const ws = savedWords(), link = location.origin + location.pathname + "?list#add=" + ws.map(w => encodeURIComponent(w.w)).join(",");
+  $("#print").innerHTML = `<h1>台政研所單字：我的字表</h1>
+    <p>共 ${ws.length} 個單字　<a href="${esc(link)}">點這裡，把這份字表加入收藏</a></p>
+    <table><thead><tr><th></th><th>單字</th><th>中文</th><th>例句</th></tr></thead><tbody>${ws.map((w, i) => `<tr><td>${i + 1}</td><td lang="en"><b>${esc(w.w)}</b> ${esc(w.pos)}</td><td class="pzh">${hideSaved ? "" : esc(w.zh)}</td>
+      <td lang="en">${w.ex.split(/\n+/).filter(s => s.trim()).map(s => `<p>${mark(w, s.replace("[原題]", "").trim())}</p>`).join("")}</td></tr>`).join("")}</tbody></table>
+    <p>單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。</p>`;
+  if (typeof window.print === "function") window.print();
+  else { notice = "這個瀏覽器不能列印，請改用 Chrome、Edge 或 Safari 開啟。"; renderSaved(); }
+}
+const findWord = t => { t = t.trim().toLowerCase(); return byWord.get(t) || formOf.get(t); };
+function parseList(text) {
+  const m = text.match(/#add=(\S+)/);
+  let parts;
+  if (m) parts = m[1].split(",").map(s => { try { return decodeURIComponent(s); } catch { return ""; } });
+  else parts = text.split(/\n/).flatMap(line => {
+    const bits = line.split(/[,，、;；]/).map(s => s.trim()).filter(Boolean);
+    // 純單字清單逐一讀取；整列字表（含中文、例句）只取該列第一個英文字
+    return bits.every(s => s.split(/\s+/).length <= 3) ? bits.map(s => (s.match(/[A-Za-z][A-Za-z-]*/) || [""])[0]) : (line.match(/[A-Za-z][A-Za-z-]*/) || []).slice(0, 1);
+  });
+  return [...new Set(parts.map(findWord).filter(Boolean))];
+}
+function receive(text) {
+  const ws = parseList(text);
+  incoming = ws.length ? ws : null; importing = !ws.length;
+  notice = ws.length ? "" : "沒有找到網站上的單字。請確認貼上的是英文單字，或字表 PDF 上的連結。";
+}
+function readLink() {
+  if (!location.hash.startsWith("#add=")) return false;
+  receive(location.hash);
+  history.replaceState(null, "", location.pathname);
+  show("saved");
+  return true;
+}
+const importHTML = () => {
+  if (incoming) {
+    const fresh = incoming.filter(w => !saved.has(w.w)).length;
+    return `<div class="import" role="status"><h3>這份字表有 ${incoming.length} 個單字</h3>
+      <p lang="en">${incoming.map(w => esc(w.w)).join(", ")}</p>
+      <p>${fresh ? `會加入 ${fresh} 個新的字，原本的收藏不變。` : "這些字都已經在收藏裡了。"}</p>
+      <div class="acts">${fresh ? '<button class="btn main" data-import="add">加入收藏</button>' : ""}<button class="btn" data-import="close">${fresh ? "取消" : "關閉"}</button></div></div>`;
+  }
+  return (notice ? `<p class="import" role="status">${notice}</p>` : "") + (importing ? `<div class="import"><label for="paste">貼上單字（一行一個，或用逗號分開），或字表 PDF 上的連結</label>
+      <textarea id="paste" rows="4" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="acts"><button class="btn main" data-import="read">讀取單字</button><button class="btn" data-import="close">取消</button></div></div>` : "");
+};
+function importStep(step) {
+  if (step === "open") { importing = true; incoming = null; notice = ""; }
+  else if (step === "close") { importing = false; incoming = null; notice = ""; }
+  else if (step === "read") receive($("#paste").value);
+  else if (step === "add") {
+    const fresh = incoming.filter(w => !saved.has(w.w));
+    fresh.forEach(w => saved.add(w.w)); store("saved", saved); count(); renderList();
+    incoming = null; notice = `已加入 ${fresh.length} 個單字。`;
+  }
+  renderSaved();
+  const next = $("#paste") || $("#v-saved .import button"); if (next) next.focus();
+}
+
 function renderSaved() {
-  const ws = inOrder(WORDS.filter(w => saved.has(w.w)), "saved"), qs = [...wrong].filter(id => qById.has(id));
+  const ws = savedWords(), qs = [...wrong].filter(id => qById.has(id));
   $("#v-saved").innerHTML = `<div class="block"><h2>收藏的單字</h2>
     <p class="muted">收藏與錯題只存在這個瀏覽器，換裝置不會同步。</p>
-    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button></div>
+    ${importHTML()}
+    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button><button class="btn" data-print>列印字表</button><button class="btn" data-import="open">匯入字表</button></div>
       <div class="filters"><label class="check"><input data-hide="saved" type="checkbox" autocomplete="off"${hideSaved ? " checked" : ""}> 遮住中文</label>
       <label class="check"><input data-mix="saved" type="checkbox" autocomplete="off"${mixed.saved ? " checked" : ""}> 亂序</label></div>
       <ul class="list${hideSaved ? " hide" : ""}">${ws.map(row).join("")}</ul>`
-      : '<div class="empty"><p>還沒有收藏。點單字右邊的星星，就會加進來。</p><div class="acts" style="justify-content:center"><button class="btn main" data-tab="words">去查單字</button></div></div>'}</div>
+      : '<div class="empty"><p>還沒有收藏。點單字右邊的星星，就會加進來。</p><div class="acts" style="justify-content:center"><button class="btn main" data-tab="words">去查單字</button><button class="btn" data-import="open">匯入字表</button></div></div>'}</div>
     <div class="block"><h2>考古題錯題</h2>
     ${qs.length ? `<p>目前有 ${qs.length} 題，答對後會自動移除。</p><div class="acts"><button class="btn main" data-go="wrong">重做錯題</button></div>` : '<div class="empty"><p>目前沒有錯題。</p></div>'}</div>`;
 }
@@ -273,6 +337,8 @@ document.addEventListener("click", e => {
     old ? old.remove() : li.insertAdjacentHTML("beforeend", detail(byWord.get(d.open)));
     b.setAttribute("aria-expanded", !old);
   }
+  else if (d.import) importStep(d.import);
+  else if ("print" in d) printList();
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
   else if (d.find) {
     ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
@@ -300,4 +366,5 @@ document.addEventListener("change", e => {
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
 
-count(); renderToday(); renderList(); show("words");
+count(); renderToday(); renderList(); if (!readLink()) show("words");
+window.addEventListener("hashchange", readLink);
