@@ -80,19 +80,31 @@ function detail(w) {
     ${n ? `<div class="acts"><button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button></div>` : ""}</div>`;
 }
 
+// 亂序：每個分頁各記一組名次，重新洗牌前順序不變；重新整理網頁就回到 A–Z
+const mixed = { words: null, saved: null };
+const inOrder = (ws, tab) => mixed[tab] ? [...ws].sort((a, b) => mixed[tab].get(a) - mixed[tab].get(b)) : ws;
+const orderHTML = tab => `<button class="btn" data-mix="${tab}">${mixed[tab] ? "重新洗牌" : "亂序"}</button>${mixed[tab] ? `<button class="btn" data-az="${tab}">A–Z</button>` : ""}`;
+function setOrder(tab, on) {
+  mixed[tab] = on ? new Map(shuffle(WORDS).map((w, i) => [w, i])) : null;
+  tab === "words" ? renderList() : renderSaved();
+  $(`[data-mix="${tab}"]`).focus({ preventScroll: true });
+}
+
 function renderList() {
   const q = $("#q").value.trim().toLowerCase(), sc = $("#f-school").value, yr = $("#f-year").value, lv = $("#f-lv").value;
   const rank = w => w.w === q ? 0 : w.w.startsWith(q) ? 1 : w.w.includes(q) ? 2 : 3;
   let hit = WORDS.filter(w => (!sc || w.school.includes(sc)) && (!yr || (yr === "none" ? !w.year.length : w.year.includes(yr))) && (!lv || labels(w).some(t => t.includes(lv))) &&
     (!q || [w.w, w.zh, w.der].some(t => t.toLowerCase().includes(q)) || formOf.get(q) === w));
+  hit = inOrder(hit, "words");
+  $("#order-words").innerHTML = orderHTML("words");
   if (q) hit = hit.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或把篩選改回「全部」。";
   let last = "";
   $("#list").innerHTML = hit.map(w => {
-    const c = w.w[0].toUpperCase(), head = !q && c !== last ? `<li class="letter" id="L-${c}">${c}</li>` : "";
+    const c = w.w[0].toUpperCase(), head = !q && !mixed.words && c !== last ? `<li class="letter" id="L-${c}">${c}</li>` : "";
     last = c; return head + row(w);
   }).join("");
-  $("#az").hidden = !!q || !hit.length;
+  $("#az").hidden = !!q || !!mixed.words || !hit.length;
   $("#az").innerHTML = [...new Set(hit.map(w => w.w[0].toUpperCase()))].sort().map(c => `<button data-letter="${c}" aria-label="跳到 ${c}">${c}</button>`).join("");
 }
 
@@ -106,10 +118,10 @@ function renderToday() {
 }
 
 function renderSaved() {
-  const ws = WORDS.filter(w => saved.has(w.w)), qs = [...wrong].filter(id => qById.has(id));
+  const ws = inOrder(WORDS.filter(w => saved.has(w.w)), "saved"), qs = [...wrong].filter(id => qById.has(id));
   $("#v-saved").innerHTML = `<div class="block"><h2>收藏的單字</h2>
     <p class="muted">收藏與錯題只存在這個瀏覽器，換裝置不會同步。</p>
-    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button></div><ul class="list">${ws.map(row).join("")}</ul>`
+    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button>${ws.length > 1 ? orderHTML("saved") : ""}</div><ul class="list">${ws.map(row).join("")}</ul>`
       : '<div class="empty"><p>還沒有收藏。點單字右邊的星星，就會加進來。</p><div class="acts" style="justify-content:center"><button class="btn main" data-tab="words">去查單字</button></div></div>'}</div>
     <div class="block"><h2>考古題錯題</h2>
     ${qs.length ? `<p>目前有 ${qs.length} 題，答對後會自動移除。</p><div class="acts"><button class="btn main" data-go="wrong">重做錯題</button></div>` : '<div class="empty"><p>目前沒有錯題。</p></div>'}</div>`;
@@ -259,6 +271,8 @@ document.addEventListener("click", e => {
     old ? old.remove() : li.insertAdjacentHTML("beforeend", detail(byWord.get(d.open)));
     b.setAttribute("aria-expanded", !old);
   }
+  else if (d.mix) setOrder(d.mix, true);
+  else if (d.az) setOrder(d.az, false);
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
   else if (d.find) {
     ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
