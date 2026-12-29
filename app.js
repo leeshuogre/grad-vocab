@@ -210,9 +210,8 @@ function startTimer() {
 /* ---------- 大家的作答統計（匿名，程式在 stats/） ---------- */
 const STATS_URL = "https://grad-vocab-stats.leeshuogre.workers.dev/"; // Cloudflare Worker 網址；空白時不記錄也不顯示
 const MIN_ANSWERS = 20; // 滿幾人次才顯示答錯率
-const SHOW_RATE = false; // 改成 true 就公布答錯率，高錯題也改用真實數據
-// 預選的高錯題（依題目難度挑選，等有數據再汰換）
-const PRESET_HARD = [
+const SHOW_RATE = false; // true 時公布答錯率
+const HARD_POOL = [
   "ntu-115-a-29", "ntu-115-a-31", "ntu-115-b-8", "ntu-115-b-9", "nccu-115-a-2", "nccu-115-a-6",
   "ntu-114-a-7", "ntu-114-a-19", "ntu-114-b-1", "ntu-114-b-9", "ntu-113-a-1", "ntu-113-a-4", "ntu-113-b-5",
   "ntu-112-a-4", "ntu-112-a-9", "ntu-112-b-11", "ntu-112-b-13", "nccu-112-b-1", "nccu-112-b-3", "nccu-112-b-5",
@@ -232,9 +231,9 @@ function rateOf(q) {
   return { sum, rate: 1 - n[q.ans] / sum, trap: top[0] ? top[1] : -1 };
 }
 const hardest = () => questions.map(q => [q, rateOf(q)]).filter(x => x[1] && x[1].rate >= .3).sort((a, b) => b[1].rate - a[1].rate).map(x => x[0]);
-function hardList() { // 沒公布或資料不足時用預選題
+function hardList() {
   const real = SHOW_RATE ? hardest() : [];
-  return shuffle(real.length >= 5 ? real : PRESET_HARD.map(id => qById.get(id)).filter(Boolean)); // 每次隨機抽，避免作答集中在特定題目
+  return shuffle(real.length >= 5 ? real : HARD_POOL.map(id => qById.get(id)).filter(Boolean)); // 每次隨機抽，避免作答集中在特定題目
 }
 async function loadStats() {
   if (!STATS_URL || !SHOW_RATE) return;
