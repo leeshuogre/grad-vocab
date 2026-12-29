@@ -76,7 +76,7 @@ function detail(w) {
     <dt>英英</dt><dd lang="en">${esc(w.en)}</dd>
     ${w.der ? `<dt>衍生字</dt><dd lang="en">${esc(w.der).replace(/\n/g, "<br>")}</dd>` : ""}
     <dt>例句</dt><dd>${ex}</dd>
-    <dt>出處</dt><dd>${w.src.length ? esc(w.src.join("、")) : "字表未標出處"}</dd></dl>
+    ${w.src.length ? `<dt>出處</dt><dd>${esc(w.src.join("、"))}</dd>` : ""}</dl>
     ${n ? `<div class="acts"><button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button></div>` : ""}</div>`;
 }
 
