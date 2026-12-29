@@ -116,19 +116,34 @@ function renderToday() {
     <div class="acts"><button class="btn" data-find="${esc(w.w)}">看解釋</button></div>`;
 }
 
-// 列印與匯入字表：PDF 上的連結把單字放在網址 #add= 後面，點開就能匯入
-let printing = false, importing = false, incoming = null, notice = "";
+// 下載與匯入字表：PDF 上的連結把單字放在網址 #add= 後面，點開就能匯入
+let making = false, importing = false, incoming = null, notice = "";
 const savedWords = () => inOrder(WORDS.filter(w => saved.has(w.w)), "saved");
-function printList() {
-  // 網址要和目前頁面不同（?list），否則存成 PDF 時會被當成頁內連結而遺失
-  const ws = savedWords(), link = location.origin + location.pathname + "?list#add=" + ws.map(w => encodeURIComponent(w.w)).join(",");
-  $("#sheet").innerHTML = `<h1>台政研所單字：我的字表</h1>
-    <p>共 ${ws.length} 個單字　<a href="${esc(link)}">點這裡，把這份字表加入收藏</a></p>
-    <table><thead><tr><th></th><th>單字</th><th>中文</th><th>例句</th></tr></thead><tbody>${ws.map((w, i) => `<tr><td>${i + 1}</td><td lang="en"><b>${esc(w.w)}</b> ${esc(w.pos)}</td><td class="pzh">${hideSaved ? "" : esc(w.zh)}</td>
-      <td lang="en">${w.ex.split(/\n+/).filter(s => s.trim()).map(s => `<p>${mark(w, s.replace("[原題]", "").trim())}</p>`).join("")}</td></tr>`).join("")}</tbody></table>
-    <p>單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。</p>`;
-  if (typeof window.print === "function") window.print();
-  else { notice = "這個瀏覽器不能列印，請改用 Chrome、Edge 或 Safari 開啟。"; renderSaved(); }
+const PDF_V = "ca12b304"; // 由 stamp.sh 更新
+const asset = f => `pdf/${f}?v=${PDF_V}`;
+const loadScript = f => new Promise((ok, no) => {
+  const s = document.createElement("script"); s.src = asset(f); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s);
+});
+async function downloadList() {
+  if (making) return;
+  making = true; notice = ""; renderSaved();
+  try {
+    if (!window.PDFLib) await loadScript("pdf-lib.min.js");
+    if (!window.fontkit) await loadScript("fontkit.min.js");
+    if (!window.makeSheet) await loadScript("sheet.js");
+    const ws = savedWords(), link = location.origin + location.pathname + "#add=" + ws.map(w => encodeURIComponent(w.w)).join(",");
+    const bytes = await makeSheet({ link, asset, rows: ws.map(w => ({
+      w: w.w, pos: w.pos, zh: hideSaved ? "" : w.zh,
+      ex: w.ex.split(/\n+/).filter(s => s.trim()).map(s => mark(w, s.replace("[原題]", "").trim()))
+    })) });
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })), a = document.createElement("a");
+    a.href = url; a.download = "台政研所單字_我的字表.pdf"; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    notice = "字表 PDF 做好了，請到瀏覽器的下載項目查看。如果沒有下載（常見於 LINE、Instagram 裡開啟的網頁），請改用 Chrome 或 Safari 開啟本站。";
+  } catch (e) {
+    console.error(e); notice = "PDF 沒有產生成功，請確認網路後再試一次。";
+  }
+  making = false; if (!$("#v-saved").hidden) renderSaved();
 }
 const findWord = t => { t = t.trim().toLowerCase(); return byWord.get(t) || formOf.get(t); };
 function parseList(text) {
@@ -155,9 +170,6 @@ function readLink() {
   return true;
 }
 const importHTML = () => {
-  if (printing) return `<div class="import" role="status"><h3>存成 PDF 時，請選「另存為 PDF」</h3>
-      <p>在列印視窗的「目的地」選「另存為 PDF」，字表上的連結才能點。選「Microsoft Print to PDF」會讓連結失效。</p>
-      <div class="acts"><button class="btn main" data-print="go">開始列印</button><button class="btn" data-print="close">取消</button></div></div>`;
   if (incoming) {
     const fresh = incoming.filter(w => !saved.has(w.w)).length;
     return `<div class="import" role="status"><h3>這份字表有 ${incoming.length} 個單字</h3>
@@ -169,14 +181,7 @@ const importHTML = () => {
       <textarea id="paste" rows="4" autocapitalize="off" spellcheck="false"></textarea>
       <div class="acts"><button class="btn main" data-import="read">讀取單字</button><button class="btn" data-import="close">取消</button></div></div>` : "");
 };
-function printStep(step) {
-  printing = step === "open"; importing = false; incoming = null; notice = "";
-  renderSaved();
-  if (printing) $("[data-print=go]").focus();
-  if (step === "go") printList();
-}
 function importStep(step) {
-  printing = false;
   if (step === "open") { importing = true; incoming = null; notice = ""; }
   else if (step === "close") { importing = false; incoming = null; notice = ""; }
   else if (step === "read") receive($("#paste").value);
@@ -194,7 +199,7 @@ function renderSaved() {
   $("#v-saved").innerHTML = `<div class="block"><h2>收藏的單字</h2>
     <p class="muted">收藏與錯題只存在這個瀏覽器，換裝置不會同步。</p>
     ${importHTML()}
-    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button><button class="btn" data-print="open">列印字表</button><button class="btn" data-import="open">匯入字表</button></div>
+    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button><button class="btn" data-pdf${making ? " disabled" : ""}>${making ? "PDF 產生中…" : "下載字表 PDF"}</button><button class="btn" data-import="open">匯入字表</button></div>
       <div class="filters"><label class="check"><input data-hide="saved" type="checkbox" autocomplete="off"${hideSaved ? " checked" : ""}> 遮住中文</label>
       <label class="check"><input data-mix="saved" type="checkbox" autocomplete="off"${mixed.saved ? " checked" : ""}> 亂序</label></div>
       <ul class="list${hideSaved ? " hide" : ""}">${ws.map(row).join("")}</ul>`
@@ -397,7 +402,7 @@ document.addEventListener("click", e => {
     b.setAttribute("aria-expanded", !old);
   }
   else if (d.import) importStep(d.import);
-  else if (d.print) printStep(d.print);
+  else if ("pdf" in d) downloadList();
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
   else if (d.find) {
     ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();

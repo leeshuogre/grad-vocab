@@ -124,7 +124,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .opt:not(:disabled):hover { border-color: var(--accent); }
 .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); } .opt[aria-pressed="true"] .abc { background: var(--accent); color: var(--on-accent); }
 .opts + .foot { margin-top: 10px; }
-.foot .btn:disabled { background: var(--soft); border-color: var(--soft); color: inherit; cursor: default; filter: none; }
+.acts .btn:disabled, .foot .btn:disabled { background: var(--soft); border-color: var(--soft); color: inherit; cursor: default; filter: none; }
 .opt:disabled { color: inherit; cursor: default; }
 .abc { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--soft); text-align: center; font-weight: 700; }
 .mark { margin-inline-start: auto; font-weight: 700; flex: none; }
@@ -212,25 +212,3 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .import h3 { margin-top: 0; }
 .import textarea { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: inherit; font: inherit; }
 
-/* 列印字表 */
-#print { display: none; }
-@media print {
-  @page { size: A4; margin: 14mm 12mm; }
-  body { background: #fff; }
-  body > *:not(#print) { display: none !important; }
-  #print { display: block; color: #000; font-size: 10.5pt; line-height: 1.45; }
-  /* fixed 會在每一頁重複 */
-  #print .mark { position: fixed; top: 50%; left: 50%; width: 110mm; height: 110mm; transform: translate(-50%, -50%); }
-  #sheet { position: relative; }
-  #print h1 { font-size: 16pt; margin: 0 0 4pt; }
-  #print a { color: #8a451d; }
-  #print table { width: 100%; margin: 8pt 0; border-collapse: collapse; }
-  #print th, #print td { padding: 5pt 6pt; border-bottom: .6pt solid #aaa; text-align: start; vertical-align: top; }
-  #print thead { display: table-header-group; }
-  #print tr { break-inside: avoid; }
-  #print td:first-child { color: #555; }
-  #print td:nth-child(2) { white-space: nowrap; }
-  #print .pzh { width: 24%; }
-  #print td p { margin: 0 0 3pt; }
-  #print .hit { color: inherit; }
-}
