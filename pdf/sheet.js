@@ -1,6 +1,6 @@
-/* 產生字表 PDF（A4）。按下載時才由 app.js 載入；rows：[{ w, pos, zh, ex: [HTML] }] */
+/* 產生字表 PDF（A4）。按下載時才由 app.js 載入；rows：[{ w, pos, zh, level, ex: [HTML] }] */
 window.makeSheet = async function ({ rows, link, asset }) {
-  const { PDFDocument, PDFString, rgb, degrees } = PDFLib;
+  const { PDFDocument, PDFString, PDFHexString, PDFName, rgb, degrees } = PDFLib;
   const get = async f => { const r = await fetch(asset(f)); if (!r.ok) throw new Error(f); return r.arrayBuffer(); };
   const [a, b, bold, png] = await Promise.all(["a.ttf", "b.ttf", "bold.ttf", "watermark.png"].map(get));
   const doc = await PDFDocument.create();
@@ -65,15 +65,37 @@ window.makeSheet = async function ({ rows, link, asset }) {
   const rule = () => page.drawLine({ start: { x: MX, y }, end: { x: W - MX, y }, thickness: .6, color: RULE });
 
   const wordLines = rows.map(r => split([{ t: r.w, b: true }, { t: " " + r.pos }], SIZE));
-  const xw = MX + 28, xz = xw + Math.max(60, ...wordLines.map(width)) + 12, zw = 118, xe = xz + zw + 12, ew = W - MX - xe - 4;
+  const LEVELS = ["低", "中", "高"], BOX = 10, STEP = 18; // 熟悉度方塊
+  const xn = MX + LEVELS.length * STEP + 4, xw = xn + 24, xz = xw + Math.max(60, ...wordLines.map(width)) + 12, zw = 106, xe = xz + zw + 12, ew = W - MX - xe - 4;
   function newPage() {
     page = doc.addPage([W, H]); y = H - MY;
     page.drawImage(mark, { x: (W - MARK) / 2, y: (H - MARK) / 2 + 20, width: MARK, height: MARK });
     page.drawText(HANDLE, { x: (W - F.bold.font.widthOfTextAtSize(HANDLE, 34)) / 2, y: (H - MARK) / 2 - 18, size: 34, font: F.bold.font, color: PALE });
   }
   function head() {
+    text("熟悉度", MX + (LEVELS.length * STEP - 26) / 2, y - 8, { size: 8, color: GREY }); y -= 9;
+    LEVELS.forEach((l, i) => text(l, MX + i * STEP + (STEP - SIZE) / 2, y - 11, { b: true }));
     text("單字", xw, y - 11, { b: true }); text("中文", xz, y - 11, { b: true }); text("例句", xe, y - 11, { b: true });
     y -= LINE + PAD; rule();
+  }
+
+  // 可以直接在 PDF 上勾的方塊：每個字一個欄位，三格只能勾一格；全部共用同兩個外觀，檔案小、產生快
+  const cx = doc.context, fields = cx.obj([]);
+  const look = ops => cx.register(cx.flateStream(`.35 .35 .35 RG .9 w .45 .45 9.1 9.1 re S ${ops}`, { Type: "XObject", Subtype: "Form", BBox: [0, 0, BOX, BOX], Resources: {} }));
+  const OFF = look(""), ON = look("0 0 0 RG 1.5 w 1 J 1 j 2.3 5.1 m 4.3 2.9 l 7.8 7.4 l S");
+  function boxes(r, k, base) {
+    const at = LEVELS.indexOf(r.level), state = i => PDFName.of(i === at ? "L" + (i + 1) : "Off");
+    const field = cx.obj({ FT: "Btn", T: PDFHexString.fromText(`${k + 1} ${r.w}`), V: at < 0 ? "Off" : "L" + (at + 1) }), parent = cx.register(field);
+    field.set(PDFName.of("Kids"), cx.obj(LEVELS.map((l, i) => {
+      const x = MX + i * STEP + (STEP - BOX) / 2, y0 = base - 1.2;
+      const ref = cx.register(cx.obj({
+        Type: "Annot", Subtype: "Widget", Parent: parent, P: page.ref, F: 4, Rect: [x, y0, x + BOX, y0 + BOX],
+        TU: PDFHexString.fromText(`${r.w} 熟悉度${l}`), AS: state(i), AP: { N: { ["L" + (i + 1)]: ON, Off: OFF } }
+      }));
+      page.node.addAnnot(ref);
+      return ref;
+    })));
+    fields.push(parent);
   }
 
   newPage();
@@ -90,7 +112,8 @@ window.makeSheet = async function ({ rows, link, asset }) {
     const h = Math.max(LINE, zh.length * LINE, ex.reduce((n, l) => n + l.length * LINE, 0) + Math.max(0, ex.length - 1) * 3) + PAD * 2;
     if (y - h < MY) { newPage(); head(); }
     const top = y - PAD - 11;
-    text(String(k + 1), MX + 6, top, { color: GREY });
+    boxes(r, k, top);
+    text(String(k + 1), xn, top, { color: GREY });
     draw(wordLines[k], xw, top);
     zh.forEach((l, i) => draw(l, xz, top - i * LINE));
     let ey = top;
@@ -99,5 +122,6 @@ window.makeSheet = async function ({ rows, link, asset }) {
   });
   if (y - 24 < MY) newPage();
   text("單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。", MX, y - 20);
-  return doc.save();
+  doc.catalog.set(PDFName.of("AcroForm"), cx.obj({ Fields: fields }));
+  return doc.save({ updateFieldAppearances: false });
 };

@@ -137,7 +137,7 @@ function setLevel(b) {
   b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", on && x === b));
   $("#lv-saved").innerHTML = levelOptions(); // 單字先留在畫面上，方便改回來
 }
-const PDF_V = "44db58d2"; // 由 stamp.sh 更新
+const PDF_V = "f2526293"; // 由 stamp.sh 更新
 const asset = f => `pdf/${f}?v=${PDF_V}`;
 const loadScript = f => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = asset(f); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s);
@@ -151,7 +151,7 @@ async function downloadList() {
     if (!window.makeSheet) await loadScript("sheet.js");
     const ws = savedWords(), link = location.origin + location.pathname + "#add=" + ws.map(w => encodeURIComponent(w.w)).join(",");
     const bytes = await makeSheet({ link, asset, rows: ws.map(w => ({
-      w: w.w, pos: w.pos, zh: hideSaved ? "" : w.zh,
+      w: w.w, pos: w.pos, level: level.get(w.w), zh: hideSaved ? "" : w.zh,
       ex: w.ex.split(/\n+/).filter(s => s.trim()).map(s => mark(w, s.replace("[原題]", "").trim()))
     })) });
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })), a = document.createElement("a");
