@@ -60,7 +60,6 @@ footer p + p { margin-top: 4px; }
 /* 篩選與字母列 */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .filters label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.order { display: flex; gap: 8px; }
 .filters #count { margin-inline-start: auto; }
 select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
