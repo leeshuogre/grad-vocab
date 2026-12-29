@@ -37,18 +37,31 @@ const wordsIn = q => {
 const examsOf = new Map();
 questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get(w.w) || []), q])));
 
+// 例句中標出目標單字（含變化形）；找不到時才標衍生字
+const IRREG = { overdraw: ["overdrew", "overdrawn"] };
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function mark(w, text) {
+  const der = (w.der.match(/[a-z-]+(?= \()/g) || []).flatMap(forms);
+  for (const list of [[...forms(w.w), ...(IRREG[w.w] || [])], der]) {
+    if (!list.length) continue;
+    const parts = text.split(new RegExp(`(?<![A-Za-z])(${[...list].sort((a, b) => b.length - a.length).map(reEsc).join("|")})(?![A-Za-z])`, "gi"));
+    if (parts.length > 1) return parts.map((p, i) => i % 2 ? `<b class="hit"><i>${esc(p)}</i></b>` : esc(p)).join("");
+  }
+  return esc(text);
+}
+
 /* ---------- 單字列 ---------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>';
 const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
 const speaker = w => `<button class="say" data-say="${esc(w.w)}" aria-label="聽 ${esc(w.w)} 的發音" title="聽發音">${SPK}</button>`;
 const star = w => `<button class="star" data-star="${esc(w.w)}" aria-pressed="${saved.has(w.w)}" aria-label="收藏 ${esc(w.w)}">${STAR}</button>`;
-// 資料裡的「Level 5 (GRE)」等備註只顯示 Level；高頻另外成為一個標籤
+// 資料裡的「Level 5 (GRE)」等備註只顯示 Lv.；高頻另外成為一個標籤
 // 高頻：字表已標高頻，或在 112–115 學年度考過 2 年以上（冷僻字除外）
 const yearsOf = w => w.year;
 const isHot = w => w.lv.includes("高頻") || (yearsOf(w).length >= 2 && !w.lv.includes("冷僻"));
 const labels = w => {
-  const lv = (w.lv.match(/Level \d/) || [])[0];
-  return [lv ? "高中 " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(isHot(w) ? ["高頻"] : [])];
+  const lv = (w.lv.match(/Level (\d)/) || [])[1];
+  return [lv ? "高中 Lv. " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(isHot(w) ? ["高頻"] : [])];
 };
 const labelHTML = w => labels(w).map(t => `<span class="lv${t === "高頻" ? " hot" : ""}">${esc(t)}</span>`).join("");
 const row = w => `<li><div class="row">
@@ -56,14 +69,14 @@ const row = w => `<li><div class="row">
 function detail(w) {
   const ex = w.ex.split(/\n+/).filter(s => s.trim()).map(s => {
     const real = s.includes("[原題]");
-    return `<p>${real ? '<span class="tag">考古題</span>' : ""}<span lang="en">${esc(s.replace("[原題]", "").trim())}</span></p>`;
+    return `<p>${real ? '<span class="tag">考古題</span>' : ""}<span lang="en">${mark(w, s.replace("[原題]", "").trim())}</span></p>`;
   }).join("");
   const n = (examsOf.get(w.w) || []).length;
   return `<div class="detail"><dl>
     <dt>英英</dt><dd lang="en">${esc(w.en)}</dd>
     ${w.der ? `<dt>衍生字</dt><dd lang="en">${esc(w.der).replace(/\n/g, "<br>")}</dd>` : ""}
     <dt>例句</dt><dd>${ex}</dd>
-    <dt>出處</dt><dd>${w.year.length ? `${esc(w.school.join("、"))}，${w.year.join("、")} 學年度` : "字表未標年度"}</dd></dl>
+    <dt>出處</dt><dd>${w.src.length ? esc(w.src.join("、")) : "字表未標出處"}</dd></dl>
     ${n ? `<div class="acts"><button class="btn" data-drill="${esc(w.w)}">做相關考古題（${n} 題）</button></div>` : ""}</div>`;
 }
 
@@ -88,7 +101,7 @@ function renderToday() {
   const d = new Date(), pool = WORDS.filter(w => w.ex.includes("[原題]"));
   const w = pool[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * 17 % pool.length];
   $("#today").innerHTML = `<p>今日單字</p><strong lang="en">${esc(w.w)}</strong><p>${esc(w.zh)}</p>
-    <p class="ex" lang="en">${esc(w.ex.split("\n")[0].replace("[原題]", "").trim())}</p>
+    <p class="ex" lang="en">${mark(w, w.ex.split("\n")[0].replace("[原題]", "").trim())}</p>
     <div class="acts"><button class="btn" data-find="${esc(w.w)}">看解釋</button></div>`;
 }
 
