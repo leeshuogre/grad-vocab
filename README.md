@@ -13,7 +13,7 @@
 |---|---|
 | `words.js` | 單字資料，由 Notion 字表匯出（2026-12-28）；考過 2 年以上會標高頻 |
 | `questions.js` | 考古題，由掃描考卷轉錄 |
-| `app.js`、`style.css`、`index.html`、`avatar.png`、`author.jpg` | 介面、標誌與整理者照片 |
+| `app.js`、`style.css`、`index.html`、`avatar.png`、`icon.png`、`author.jpg` | 介面、標誌、分頁圖示與整理者照片 |
 
 ## 待辦
 
