@@ -60,6 +60,7 @@ window.EXAMS = [
     [18, "Although the model initially appeared persuasive, closer inspection revealed that it depended on ___, which ultimately weakened its credibility.", ["a rigorously tested evidentiary base", "a coherent explanatory structure", "loosely connected suppositions", "a comprehensive analytical design"], "C", "削弱可信度的是「鬆散的假設」。"],
     [19, "The article’s strength lies not in originality of data but in how effectively it ___ earlier findings into a unified argument.", ["selectively integrates", "openly challenges", "deliberately disregards", "superficially summarizes"], "A", "integrate A into B 是「把 A 整合成 B」。"],
     [20, "To avoid committing the institution to a definitive stance, the statement was written in language that was ___, allowing for interpretive flexibility.", ["carefully noncommittal", "overtly confrontational", "unusually transparent", "explicitly prescriptive"], "A", "避免明確立場，用語「不表態」。"],
+    [36, "Since anti-obesity drugs such as semaglutide (branded as Ozempic or Wegovy) have been ___, they have gone from being niche medicines prescribed by doctors to treat people with type 2 diabetes, to being used widely as weight-loss tools.", ["reprimanded", "congested", "depreciated", "approved"], "D", "藥物要先「核准」才會廣泛使用。本題選自克漏字。"],
     [46, "In Japan, *the dearth of women’s restrooms* extends beyond the legislative chamber.", ["the gradual improvement of women’s restrooms", "the uneven distribution of women’s restrooms", "the temporary closure of women’s restrooms", "the severe lack of women’s restrooms"], "D", "dearth 是「缺乏」。本題選自閱讀測驗。"]
   ]},
   { id: "nccu-115-a", school: "政大", year: "115", paper: "英文 A", items: [
@@ -132,7 +133,8 @@ window.EXAMS = [
     [9, "The editor would not allow the paper to go to press until certain passages were ___ from an article naming individuals involved in a political scandal.", ["expounded", "expunged", "detached", "dismantled"], "B", "expunge 是把文字「刪除」。"],
     [10, "When the judge pronounced the sentence, the convicted criminal shouted ___ at the jury.", ["profanities", "approbations", "benedictions", "amenities"], "A", "shout at 帶有敵意，喊的是「髒話」。"],
     [11, "Many workers complained about the job conditions, so a special committee was set up to investigate the workers’ ___.", ["divergence", "grievance", "serendipity", "disparagement"], "B", "complained 呼應 grievance（不滿、申訴）。"],
-    [12, "The school’s policy of punishing students who did not wear proper clothes was ___ to its mission of educating all of its students.", ["extravagant", "compatible", "antithetical", "outrageous"], "C", "be antithetical to 是「與…背道而馳」。"]
+    [12, "The school’s policy of punishing students who did not wear proper clothes was ___ to its mission of educating all of its students.", ["extravagant", "compatible", "antithetical", "outrageous"], "C", "be antithetical to 是「與…背道而馳」。"],
+    [27, "Long-term effects of this habit may include weight gain, as overeating often ___ for missed calories.", ["contends", "fends", "compensates", "vouches"], "C", "compensate for 是「彌補」；contend 接 with 或 that 子句。本題選自克漏字。"]
   ]},
   { id: "nccu-114-a", school: "政大", year: "114", paper: "英文 A", items: [
     [1, "Bicycles are ___ in this town. Wherever you go, you can see one riding a bicycle.", ["ubiquitous", "anonymous", "dangerous", "preposterous"], "A", "wherever you go 即「無所不在」。"],
@@ -269,6 +271,7 @@ window.EXAMS = [
     [13, "The book critic found the new novel ___ because the characters were only two-dimensional and the plot lacks in qualities to interest, simulate or challenge readers.", ["insipid", "palatable", "unanimous", "imperious"], "A", "角色扁平、情節無趣，是「乏味的」。原卷的 simulate 應為 stimulate。"],
     [14, "The royal family has recently been engulfed by a series of ___ and scandals but the whole country still appears to project strength through its unwavering and revered figurehead.", ["rafts", "rifts", "sifts", "reeds"], "B", "與 scandals 並列，是「裂痕」。"],
     [15, "Now, remember, viruses ___ all the time, so the trick is to find a stable part of the virus – a part that doesn’t really change from one variant to the next.", ["maim", "mince", "mitigate", "mutate"], "D", "stable、variant 指向病毒「突變」。"],
+    [18, "The sky was clear, and the beautiful and glowing reddish volcano plumes were ___ as far as Hilo.", ["viable", "visible", "invisible", "veritable"], "B", "天空晴朗，火山煙柱「看得見」；viable 是「可行的」。本題選自克漏字。"],
     [48, "The character development of the *sleuth* is important; they need a backstory that connects them to the crime or the killer, and a motive that explains why solving this crime is important to them.", ["detective", "amateur", "antagonist", "character"], "A", "sleuth = detective（偵探）。本題選自閱讀測驗。"]
   ]},
   { id: "nccu-112-a", school: "政大", year: "112", paper: "英文 A", items: [
