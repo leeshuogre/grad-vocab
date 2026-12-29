@@ -177,7 +177,7 @@ const importHTML = () => {
       <p>${fresh ? `會加入 ${fresh} 個新的字，原本的收藏不變。` : "這些字都已經在收藏裡了。"}</p>
       <div class="acts">${fresh ? '<button class="btn main" data-import="add">加入收藏</button>' : ""}<button class="btn" data-import="close">${fresh ? "取消" : "關閉"}</button></div></div>`;
   }
-  return (notice ? `<p class="import" role="status">${notice}</p>` : "") + (importing ? `<div class="import"><p><b>有字表 PDF</b>：打開 PDF，點最上方的「點這裡，把這份字表加入收藏」，會自動回到本站匯入，不用複製貼上。</p>
+  return (notice ? `<p class="import" role="status">${notice}</p>` : "") + (importing ? `<div class="import"><p><b>有字表 PDF</b>：打開 PDF，點最上方的「點這裡，把這份字表加入收藏」，會自動回到本站匯入。</p>
       <p style="margin-top:12px"><label for="paste"><b>沒有 PDF</b>：在這裡輸入或貼上英文單字，一行一個，或用逗號分開。</label></p>
       <textarea id="paste" rows="4" autocapitalize="off" spellcheck="false"></textarea>
       <div class="acts"><button class="btn main" data-import="read">讀取單字</button><button class="btn" data-import="close">取消</button></div></div>` : "");
