@@ -119,7 +119,7 @@ function renderToday() {
 }
 
 // 下載與匯入字表：PDF 上的連結把單字放在網址 #add= 後面，點開就能匯入
-let making = false, importing = false, incoming = null, notice = "";
+let making = false, importing = false, incoming = null, incomingLv = new Map(), notice = "";
 const LEVELS = ["低", "中", "高"], NONE = "未標";
 const levelOf = w => level.get(w.w) || NONE;
 const allSaved = () => WORDS.filter(w => saved.has(w.w));
@@ -177,8 +177,36 @@ function parseList(text) {
 }
 function receive(text) {
   const ws = parseList(text);
-  incoming = ws.length ? ws : null; importing = !ws.length;
+  incoming = ws.length ? ws : null; incomingLv = new Map(); importing = !ws.length;
   notice = ws.length ? "" : "沒有找到網站上的單字。請確認貼上的是英文單字。";
+}
+// 讀回字表 PDF：欄位名稱是「序號 單字」，值 L1–L3 代表低中高；檔案只在瀏覽器裡讀，不會上傳
+async function receivePdf(file) {
+  notice = "讀取 PDF 中…"; renderSaved();
+  const lv = new Map(), ws = new Set();
+  try {
+    if (!window.PDFLib) await loadScript("pdf-lib.min.js");
+    const { PDFDocument, PDFName, PDFDict, PDFString, PDFHexString } = PDFLib;
+    const doc = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
+    for (const f of doc.getForm().getFields()) {
+      const w = byWord.get(f.getName().replace(/^\d+ /, "")); if (!w) continue;
+      ws.add(w);
+      const on = [f.acroField.dict.lookup(PDFName.of("V")), ...f.acroField.getWidgets().map(x => x.getAppearanceState())]
+        .map(v => (String(v).match(/^\/?L([123])$/) || [])[1]).find(Boolean);
+      if (on) lv.set(w.w, LEVELS[on - 1]);
+    }
+    if (!ws.size) for (const page of doc.getPages()) { // 沒有方塊的舊字表，改讀最上方的連結
+      const an = page.node.Annots();
+      for (let i = 0; an && i < an.size(); i++) {
+        const a = an.lookup(i, PDFDict).lookup(PDFName.of("A")), u = a instanceof PDFDict && a.lookup(PDFName.of("URI"));
+        if (u instanceof PDFString || u instanceof PDFHexString) { const t = u.decodeText(); if (t.includes("#add=")) parseList(t).forEach(w => ws.add(w)); }
+      }
+    }
+  } catch (e) { console.error(e); }
+  incoming = ws.size ? [...ws] : null; incomingLv = lv; importing = !ws.size;
+  notice = ws.size ? "" : "讀不到這份 PDF 的單字。請選從本站下載的字表 PDF；用「列印」另存或掃描的檔案沒辦法讀取。";
+  renderSaved();
+  const next = $("#v-saved .import button"); if (next) next.focus();
 }
 function readLink() {
   if (!location.hash.startsWith("#add=")) return false;
@@ -187,30 +215,36 @@ function readLink() {
   show("saved");
   return true;
 }
+const lvChanges = () => [...incomingLv].filter(([w, l]) => level.get(w) !== l);
 const importHTML = () => {
   if (incoming) {
-    const fresh = incoming.filter(w => !saved.has(w.w)).length;
+    const fresh = incoming.filter(w => !saved.has(w.w)).length, changed = lvChanges().length;
     return `<div class="import" role="status"><h3>這份字表有 ${incoming.length} 個單字</h3>
       <p lang="en">${incoming.map(w => esc(w.w)).join(", ")}</p>
       <p>${fresh ? `會加入 ${fresh} 個新的字，原本的收藏不變。` : "這些字都已經在收藏裡了。"}</p>
-      <div class="acts">${fresh ? '<button class="btn main" data-import="add">加入收藏</button>' : ""}<button class="btn" data-import="close">${fresh ? "取消" : "關閉"}</button></div></div>`;
+      ${incomingLv.size ? `<p>PDF 上勾了熟悉度的有 ${incomingLv.size} 個字（${LEVELS.map(l => `${l} ${[...incomingLv.values()].filter(v => v === l).length}`).join("、")}），${changed ? `會更新 ${changed} 個字的熟悉度。` : "和網站上的標記相同。"}沒勾的字不變。</p>` : ""}
+      <div class="acts">${fresh || changed ? `<button class="btn main" data-import="add">${fresh ? "加入收藏" : "更新熟悉度"}</button>` : ""}<button class="btn" data-import="close">${fresh || changed ? "取消" : "關閉"}</button></div></div>`;
   }
-  return (notice ? `<p class="import" role="status">${notice}</p>` : "") + (importing ? `<div class="import"><p><b>有字表 PDF</b>：打開 PDF，點最上方的「點這裡，把這份字表加入收藏」，會自動回到本站匯入。</p>
+  return (notice ? `<p class="import" role="status">${notice}</p>` : "") + (importing ? `<div class="import"><p><b>有字表 PDF</b>：選擇檔案，單字和你在 PDF 上勾好的熟悉度會一起匯入。勾完要先存檔。</p>
+      <div class="acts" style="margin-top:10px"><button class="btn" data-import="pick">選擇字表 PDF</button><input id="pdf-file" type="file" accept=".pdf,application/pdf" hidden></div>
+      <p class="muted" style="margin-top:8px">只要單字的話，也可以直接點 PDF 最上方的連結。</p>
       <p style="margin-top:12px"><label for="paste"><b>沒有 PDF</b>：在這裡輸入或貼上英文單字，一行一個，或用逗號分開。</label></p>
       <textarea id="paste" rows="4" autocapitalize="off" spellcheck="false"></textarea>
       <div class="acts"><button class="btn main" data-import="read">讀取單字</button><button class="btn" data-import="close">取消</button></div></div>` : "");
 };
 function importStep(step) {
+  if (step === "pick") return $("#pdf-file").click();
   if (step === "open") { importing = true; incoming = null; notice = ""; }
   else if (step === "close") { importing = false; incoming = null; notice = ""; }
   else if (step === "read") receive($("#paste").value);
   else if (step === "add") {
     const fresh = incoming.filter(w => !saved.has(w.w));
     fresh.forEach(w => saved.add(w.w)); store("saved", saved); count(); renderList(); lvSaved = "";
-    incoming = null; notice = `已加入 ${fresh.length} 個單字。`;
+    const changed = lvChanges(); changed.forEach(([w, l]) => level.set(w, l)); store("level", level);
+    incoming = null; notice = [fresh.length || !changed.length ? `加入 ${fresh.length} 個單字` : "", changed.length ? `更新 ${changed.length} 個字的熟悉度` : ""].filter(Boolean).join("，").replace(/^/, "已") + "。";
   }
   renderSaved();
-  const next = $("#paste") || $("#v-saved .import button"); if (next) next.focus();
+  const next = (step === "read" && $("#paste")) || $("#v-saved .import button"); if (next) next.focus();
 }
 
 function renderSaved() {
@@ -448,7 +482,8 @@ $("#q").addEventListener("input", renderList);
 ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).addEventListener("change", renderList));
 document.addEventListener("change", e => {
   const { hide, mix } = e.target.dataset, on = e.target.checked;
-  if (e.target.id === "lv-saved") { lvSaved = e.target.value; renderSaved(); $("#lv-saved").focus(); }
+  if (e.target.id === "pdf-file") { if (e.target.files[0]) receivePdf(e.target.files[0]); }
+  else if (e.target.id === "lv-saved") { lvSaved = e.target.value; renderSaved(); $("#lv-saved").focus(); }
   else if (mix) setOrder(mix, on);
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
