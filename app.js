@@ -7,6 +7,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const load = k => { try { return new Set(JSON.parse(localStorage.getItem("gv-" + k)) || []); } catch { return new Set(); } };
 const store = (k, set) => { try { localStorage.setItem("gv-" + k, JSON.stringify([...set])); } catch { /* 無痕模式等情況：僅本次有效 */ } };
 const saved = load("saved"), wrong = load("wrong");
+const level = new Map(load("level")); // 收藏單字的熟悉度：單字 → 低／中／高，沒標的不在裡面
 
 /* ---------- 資料 ---------- */
 const byWord = new Map(WORDS.map(w => [w.w, w]));
@@ -64,8 +65,9 @@ const labels = w => {
   return [lv ? "高中 Lv. " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(isHot(w) ? ["高頻"] : [])];
 };
 const labelHTML = w => labels(w).map(t => `<span class="lv${t === "高頻" ? " hot" : ""}">${esc(t)}</span>`).join("");
-const row = w => `<li><div class="row">
-  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${labelHTML(w)}</span></button>${speaker(w)}${star(w)}</div></li>`;
+const rowBody = w => `<div class="row">
+  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${labelHTML(w)}</span></button>${speaker(w)}${star(w)}</div>`;
+const row = w => `<li>${rowBody(w)}</li>`;
 function detail(w) {
   const ex = w.ex.split(/\n+/).filter(s => s.trim()).map(s => {
     const real = s.includes("[原題]");
@@ -83,7 +85,7 @@ function detail(w) {
 // 亂序：每個分頁各記一組名次，再勾一次才會換順序；重新整理網頁就回到 A–Z
 const mixed = { words: null, saved: null };
 const inOrder = (ws, tab) => mixed[tab] ? [...ws].sort((a, b) => mixed[tab].get(a) - mixed[tab].get(b)) : ws;
-let hideSaved = false; // 收藏分頁每次重畫，要另外記住有沒有遮中文
+let hideSaved = false, lvSaved = ""; // 收藏分頁每次重畫，要另外記住有沒有遮中文、篩選哪個熟悉度
 function setOrder(tab, on) {
   mixed[tab] = on ? new Map(shuffle(WORDS).map((w, i) => [w, i])) : null;
   tab === "words" ? renderList() : renderSaved();
@@ -118,7 +120,23 @@ function renderToday() {
 
 // 下載與匯入字表：PDF 上的連結把單字放在網址 #add= 後面，點開就能匯入
 let making = false, importing = false, incoming = null, notice = "";
-const savedWords = () => inOrder(WORDS.filter(w => saved.has(w.w)), "saved");
+const LEVELS = ["低", "中", "高"], NONE = "未標";
+const levelOf = w => level.get(w.w) || NONE;
+const allSaved = () => WORDS.filter(w => saved.has(w.w));
+const savedWords = () => inOrder(allSaved().filter(w => !lvSaved || levelOf(w) === lvSaved), "saved"); // 列表、練習、PDF 都用篩選後的單字
+const levelRow = w => `<li>${rowBody(w)}<div class="level" role="group" aria-label="${esc(w.w)} 的熟悉度"><span>熟悉度</span>${LEVELS.map(l =>
+  `<button data-level="${l}" data-word="${esc(w.w)}" aria-pressed="${levelOf(w) === l}">${l}</button>`).join("")}</div></li>`;
+const levelOptions = () => {
+  const all = allSaved(), n = l => all.filter(w => levelOf(w) === l).length;
+  return `<option value="">全部（${all.length}）</option>` + [...LEVELS, NONE].map(l => `<option value="${l}"${l === lvSaved ? " selected" : ""}>${l}（${n(l)}）</option>`).join("");
+};
+function setLevel(b) {
+  const { level: l, word } = b.dataset, on = level.get(word) !== l; // 再按一次就取消
+  on ? level.set(word, l) : level.delete(word);
+  store("level", level);
+  b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", on && x === b));
+  $("#lv-saved").innerHTML = levelOptions(); // 單字先留在畫面上，方便改回來
+}
 const PDF_V = "44db58d2"; // 由 stamp.sh 更新
 const asset = f => `pdf/${f}?v=${PDF_V}`;
 const loadScript = f => new Promise((ok, no) => {
@@ -188,7 +206,7 @@ function importStep(step) {
   else if (step === "read") receive($("#paste").value);
   else if (step === "add") {
     const fresh = incoming.filter(w => !saved.has(w.w));
-    fresh.forEach(w => saved.add(w.w)); store("saved", saved); count(); renderList();
+    fresh.forEach(w => saved.add(w.w)); store("saved", saved); count(); renderList(); lvSaved = "";
     incoming = null; notice = `已加入 ${fresh.length} 個單字。`;
   }
   renderSaved();
@@ -196,14 +214,16 @@ function importStep(step) {
 }
 
 function renderSaved() {
-  const ws = savedWords(), qs = [...wrong].filter(id => qById.has(id));
+  const ws = savedWords(), any = allSaved().length, off = ws.length ? "" : " disabled", qs = [...wrong].filter(id => qById.has(id));
   $("#v-saved").innerHTML = `<div class="block"><h2>收藏的單字</h2>
     <p class="muted">收藏與錯題只存在這個瀏覽器，換裝置不會同步。</p>
     ${importHTML()}
-    ${ws.length ? `<div class="acts"><button class="btn main" data-go="vocab-saved">用收藏的字練習</button><button class="btn" data-pdf${making ? " disabled" : ""}>${making ? "PDF 產生中…" : "下載字表 PDF"}</button><button class="btn" data-import="open">匯入字表</button></div>
-      <div class="filters"><label class="check"><input data-hide="saved" type="checkbox" autocomplete="off"${hideSaved ? " checked" : ""}> 遮住中文</label>
+    ${any ? `<div class="acts"><button class="btn main" data-go="vocab-saved"${off}>用收藏的字練習</button><button class="btn" data-pdf${making ? " disabled" : off}>${making ? "PDF 產生中…" : "下載字表 PDF"}</button><button class="btn" data-import="open">匯入字表</button></div>
+      <div class="filters"><label>熟悉度 <select id="lv-saved" autocomplete="off">${levelOptions()}</select></label>
+      <label class="check"><input data-hide="saved" type="checkbox" autocomplete="off"${hideSaved ? " checked" : ""}> 遮住中文</label>
       <label class="check"><input data-mix="saved" type="checkbox" autocomplete="off"${mixed.saved ? " checked" : ""}> 亂序</label></div>
-      <ul class="list${hideSaved ? " hide" : ""}">${ws.map(row).join("")}</ul>`
+      ${lvSaved ? `<p class="muted">${ws.length ? "練習和下載 PDF 時，只會用到這裡篩選出來的單字。" : "目前沒有這個熟悉度的單字。"}</p>` : ""}
+      <ul class="list${hideSaved ? " hide" : ""}">${ws.map(levelRow).join("")}</ul>`
       : '<div class="empty"><p>還沒有收藏。點單字右邊的星星，就會加進來。</p><div class="acts" style="justify-content:center"><button class="btn main" data-tab="words">去查單字</button><button class="btn" data-import="open">匯入字表</button></div></div>'}</div>
     <div class="block"><h2>考古題錯題</h2>
     ${qs.length ? `<p>目前有 ${qs.length} 題，答對後會自動移除。</p><div class="acts"><button class="btn main" data-go="wrong">重做錯題</button></div>` : '<div class="empty"><p>目前沒有錯題。</p></div>'}</div>`;
@@ -300,7 +320,7 @@ const starters = {
     start(n >= pool.length && id ? pool : shuffle(pool).slice(0, n)); // 整份試卷依原題號
   },
   vocab: () => start(shuffle(WORDS).slice(0, 10).map(vocabQ)),
-  "vocab-saved": () => start(shuffle(WORDS.filter(w => saved.has(w.w))).slice(0, 10).map(vocabQ)),
+  "vocab-saved": () => start(shuffle(savedWords()).slice(0, 10).map(vocabQ)),
   wrong: () => start(shuffle([...wrong].map(id => qById.get(id)).filter(Boolean)))
 };
 
@@ -402,6 +422,7 @@ document.addEventListener("click", e => {
     old ? old.remove() : li.insertAdjacentHTML("beforeend", detail(byWord.get(d.open)));
     b.setAttribute("aria-expanded", !old);
   }
+  else if (d.level) setLevel(b);
   else if (d.import) importStep(d.import);
   else if ("pdf" in d) downloadList();
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
@@ -427,7 +448,8 @@ $("#q").addEventListener("input", renderList);
 ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).addEventListener("change", renderList));
 document.addEventListener("change", e => {
   const { hide, mix } = e.target.dataset, on = e.target.checked;
-  if (mix) setOrder(mix, on);
+  if (e.target.id === "lv-saved") { lvSaved = e.target.value; renderSaved(); $("#lv-saved").focus(); }
+  else if (mix) setOrder(mix, on);
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
 

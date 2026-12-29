@@ -87,6 +87,11 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .star svg, .say svg { display: block; width: 26px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .say:hover svg, .say.on svg { stroke: var(--accent); } .say.on svg path:first-child { fill: var(--accent); }
 .star[aria-pressed=true] svg { fill: var(--accent); stroke: var(--accent); }
+.level { display: flex; align-items: center; gap: 6px; padding: 0 0 12px 12px; color: var(--muted); font-size: 14px; }
+.level span { margin-inline-end: 4px; }
+.level button { min-width: 48px; height: 36px; border: 1.5px solid var(--line); border-radius: 18px; background: none; color: var(--ink); }
+.level button:hover { border-color: var(--accent); }
+.level button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .hide .zh { background: var(--line); color: transparent; border-radius: 6px; justify-self: start; }
 .hide .open[aria-expanded=true] .zh { background: none; color: inherit; }
 .detail { padding: 20px 22px; margin: 2px 0 16px; background: var(--soft); border-radius: 18px; }
@@ -152,6 +157,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .block { margin-bottom: 44px; }
 .block > .muted { margin-top: 4px; }
 .block .list { margin-top: 14px; }
+.block .filters { margin-top: 12px; }
 .empty { margin-top: 16px; padding: 32px 24px; border-radius: 22px; background: var(--soft); text-align: center; }
 
 /* 使用說明 */
@@ -191,6 +197,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .wrap { padding-inline: 16px; }
   .az { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 10px; }
   .open { grid-template-columns: minmax(min-content, 1fr) auto; padding-inline: 4px; gap: 0 8px; } .open > span:first-child { white-space: nowrap; }
+  .level { padding-inline-start: 4px; }
   .open .zh { grid-row: 2; } .open .lvs { grid-area: 1 / 2 / span 2; gap: 4px; }
   .detail { padding: 16px; }
   .detail dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
