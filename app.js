@@ -206,11 +206,23 @@ function show(tab) {
   if (tab === "quiz" && !run) renderMenu();
   window.scrollTo(0, 0);
 }
-function say(t) {
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .9; speechSynthesis.speak(u);
+let utter = null; // 保留參照，避免 Chrome 播到一半被回收
+function say(t, btn) {
+  const box = btn.parentElement, old = $(".novoice", box); if (old) old.remove();
+  const fail = () => { if (!$(".novoice", box)) box.insertAdjacentHTML("beforeend", '<p class="novoice" role="status">這個瀏覽器沒有英文語音，請改用 Chrome、Edge 或 Safari 開啟。</p>'); };
+  if (!("speechSynthesis" in window)) return fail();
+  const S = speechSynthesis, en = S.getVoices().filter(v => /^en\b/i.test(v.lang));
+  const u = utter = new SpeechSynthesisUtterance(t);
+  u.voice = en.find(v => /US/i.test(v.lang) && v.localService) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
+  u.lang = u.voice ? u.voice.lang : "en-US"; u.rate = .9;
+  let started = false; // 沒有語音的瀏覽器會直接結束，不會觸發 start
+  u.onstart = () => { started = true; const m = $(".novoice", box); if (m) m.remove(); };
+  u.onend = u.onerror = () => { if (!started && utter === u) fail(); };
+  setTimeout(() => { if (!started && utter === u) fail(); }, 4000);
+  // cancel 後立刻 speak，Chrome 可能不出聲，所以稍等一下
+  if (S.speaking || S.pending) { S.cancel(); setTimeout(() => S.speak(u), 80); } else S.speak(u);
 }
+if ("speechSynthesis" in window) speechSynthesis.getVoices(); // 先觸發載入語音清單
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
@@ -230,7 +242,7 @@ document.addEventListener("click", e => {
     ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
     $(`#list [data-open="${CSS.escape(d.find)}"]`).click(); $("#v-words").scrollIntoView({ block: "center" });
   }
-  else if (d.say) say(d.say);
+  else if (d.say) say(d.say, b);
   else if (d.drill) start(examsOf.get(d.drill));
   else if (d.go) starters[d.go]();
   else if (d.pick) choose(+d.pick);

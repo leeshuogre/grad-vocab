@@ -199,3 +199,5 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 /* 發布在 claude.ai 時，跟隨檢視者選的深淺色 */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+
+.novoice { flex-basis: 100%; margin: 4px 0 0; color: var(--bad); }
