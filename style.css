@@ -30,7 +30,7 @@ h3 { font-size: 18px; }
 /* 頁首與主視覺 */
 header { background: var(--head); position: sticky; top: 0; z-index: 2; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 68px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 19px; white-space: nowrap; }
+.brand { border: 0; padding: 0; background: none; color: inherit; font-family: inherit; min-height: 44px; min-width: 44px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 19px; white-space: nowrap; }
 .brand img { border-radius: 50%; }
 nav { display: flex; gap: 4px; }
 nav button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: none; font-weight: 500; white-space: nowrap; }
