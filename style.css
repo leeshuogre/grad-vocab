@@ -166,7 +166,8 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .open.q[aria-expanded=true] .cut { display: block; }
 .revhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; } .revhead .seg { margin: 0; }
 .revhead + .muted { margin-top: 8px; }
-.only-miss > .right { display: none; }
+.only-miss > .right, .only-right > .miss { display: none; }
+@media (max-width: 560px) { .revhead .seg { display: flex; width: 100%; } .revhead .seg button { flex: 1; min-width: 0; padding: 0 8px; } }
 .rev { margin: 6px 0 20px; } .rev .note { margin-top: 14px; } .rev .gap { margin-top: 14px; }
 .drop { flex: none; min-width: 52px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 14px; } .drop:hover { color: var(--bad); }
 .import .btn { margin-inline-start: 8px; } .import .acts .btn { margin: 0; }

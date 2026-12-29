@@ -448,9 +448,9 @@ function pick(k) {
 // 考古題做完後，列出這回的每一題；點開看選項、解說與相關單字
 function reviewHTML() {
   const { list, log, miss } = run;
-  return `<div class="revhead"><h3 class="sub">這回的題目</h3>${miss.length && miss.length < list.length ? `<div class="seg" role="group" aria-label="顯示哪些題目"><button data-only="" aria-pressed="true">全部</button><button data-only="miss" aria-pressed="false">只看答錯</button></div>` : ""}</div>
+  return `<div class="revhead"><h3 class="sub">這回的題目</h3>${miss.length && miss.length < list.length ? `<div class="seg" role="group" aria-label="顯示哪些題目"><button data-only="" aria-pressed="true">全部</button><button data-only="miss" aria-pressed="false">只看答錯</button><button data-only="right" aria-pressed="false">只看答對</button></div>` : ""}</div>
     <p class="muted">點題目可以看選項和解說。想留著的題目，請點星星收藏。</p>
-    <ul class="list" id="review">${list.map((q, i) => { const right = log[i] === q.ans; return `<li${right ? ' class="right"' : ""}><div class="row"><button class="open q" data-rev="${i}" aria-expanded="false"><small>${i + 1}.　${esc(q.src)}<span class="tag ${right ? "done" : "miss"}">${right ? "答對" : "答錯"}</span></small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div></li>`; }).join("")}</ul>`;
+    <ul class="list" id="review">${list.map((q, i) => { const right = log[i] === q.ans; return `<li class="${right ? "right" : "miss"}"><div class="row"><button class="open q" data-rev="${i}" aria-expanded="false"><small>${i + 1}.　${esc(q.src)}<span class="tag ${right ? "done" : "miss"}">${right ? "答對" : "答錯"}</span></small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div></li>`; }).join("")}</ul>`;
 }
 const revDetail = i => {
   const q = run.list[i];
@@ -526,7 +526,7 @@ document.addEventListener("click", e => {
     b.setAttribute("aria-expanded", !old);
   }
   else if ("only" in d) {
-    $("#review").classList.toggle("only-miss", !!d.only);
+    $("#review").className = "list" + (d.only ? " only-" + d.only : "");
     b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
   }
   else if (d.open) {
