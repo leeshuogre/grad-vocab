@@ -161,7 +161,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .sub { font-size: 22px; font-weight: 900; }
 .seg ~ .block { margin-top: 28px; } .seg + .block { margin-top: 0; }
 .open.q { grid-template-columns: minmax(0, 1fr); gap: 2px; } .open.q small { margin: 0; }
-.tag.done { margin: 0 0 0 8px; color: var(--ok); }
+.tag.done { display: inline-block; margin: 0 0 0 8px; padding: 5px 10px; border-radius: 12px; background: #2f6b45; color: #fff; line-height: 1; }
 .drop { flex: none; min-width: 52px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 14px; } .drop:hover { color: var(--bad); }
 .import .btn { margin-inline-start: 8px; } .import .acts .btn { margin: 0; }
 .cut { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
