@@ -6,7 +6,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 /* ---------- 儲存（只存在這個瀏覽器） ---------- */
 const load = k => { try { return new Set(JSON.parse(localStorage.getItem("gv-" + k)) || []); } catch { return new Set(); } };
 const store = (k, set) => { try { localStorage.setItem("gv-" + k, JSON.stringify([...set])); } catch { /* 無痕模式等情況：僅本次有效 */ } };
-const saved = load("saved"), wrong = load("wrong"), savedQ = load("savedq"); // savedQ：收藏的考古題題號
+const saved = load("saved"), wrong = load("wrong"), savedQ = load("savedq"), redone = load("redone"); // savedQ：收藏的考古題題號；redone：錯題裡後來答對的
 const level = new Map(load("level")); // 收藏單字的熟悉度：單字 → 低／中／高，沒標的不在裡面
 
 /* ---------- 資料 ---------- */
@@ -138,7 +138,7 @@ function setLevel(b) {
   b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", on && x === b));
   $("#lv-saved").innerHTML = levelOptions(); // 單字先留在畫面上，方便改回來
 }
-const PDF_V = "0d0df986"; // 由 stamp.sh 更新
+const PDF_V = "3f506a1a"; // 由 stamp.sh 更新
 const asset = f => `pdf/${f}?v=${PDF_V}`;
 const loadScript = f => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = asset(f); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s);
@@ -149,7 +149,15 @@ const PDFS = {
   saved: { name: "題目卷", file: "收藏的題目", title: "收藏的題目" },
   wrong: { name: "題目卷", file: "錯題", title: "我的錯題" }
 };
-const qList = kind => questions.filter(q => (kind === "wrong" ? wrong : savedQ).has(q.id));
+let wrongAll = false, undo = null; // 錯題範圍：預設只看還沒答對的；undo：剛移除的錯題，可以復原
+const wrongs = done => questions.filter(q => wrong.has(q.id) && redone.has(q.id) === done);
+const qList = kind => kind === "wrong" ? [...wrongs(false), ...(wrongAll ? wrongs(true) : [])] : questions.filter(q => savedQ.has(q.id));
+const storeWrong = () => { store("wrong", wrong); store("redone", redone); };
+function dropWrong(ids) {
+  undo = ids.map(id => [id, redone.has(id)]);
+  ids.forEach(id => { wrong.delete(id); redone.delete(id); });
+  storeWrong(); renderSaved(); $("[data-undo]").focus({ preventScroll: true });
+}
 async function download(kind) {
   if (making || !(kind === "words" ? savedWords() : qList(kind)).length) return;
   making = kind; notice = ""; renderSaved();
@@ -157,7 +165,7 @@ async function download(kind) {
     if (!window.PDFLib) await loadScript("pdf-lib.min.js");
     if (!window.fontkit) await loadScript("fontkit.min.js");
     if (!window.makeSheet) await loadScript("sheet.js");
-    const bytes = await makeSheet(kind !== "words" ? { asset, paper: kind, title: PDFS[kind].title, rows: qList(kind) } : { asset, rows: savedWords().map(w => ({
+    const bytes = await makeSheet(kind !== "words" ? { asset, paper: kind, title: PDFS[kind].title, rows: qList(kind).map(q => ({ ...q, ok: kind === "wrong" && redone.has(q.id) })) } : { asset, rows: savedWords().map(w => ({
       w: w.w, pos: w.pos, level: level.get(w.w), zh: hideSaved ? "" : w.zh,
       ex: w.ex.split(/\n+/).filter(s => s.trim()).map(s => mark(w, s.replace("[原題]", "").trim()))
     })) });
@@ -195,8 +203,8 @@ async function receivePdf(file) {
     if (!window.PDFLib) await loadScript("pdf-lib.min.js");
     const { PDFDocument, PDFName, PDFDict, PDFString, PDFHexString } = PDFLib;
     const doc = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
-    const key = (doc.getKeywords() || "").match(/^gv-(saved|wrong):(\S+)/), qs = key ? key[2].split(",").map(id => qById.get(id)).filter(Boolean) : [];
-    if (qs.length) paper = { kind: key[1], qs };
+    const key = (doc.getKeywords() || "").match(/^gv-(saved|wrong):(\S+)/), ids = key ? key[2].split(",") : [], qs = ids.map(id => qById.get(id.replace("*", ""))).filter(Boolean);
+    if (qs.length) paper = { kind: key[1], qs, ok: new Set(ids.filter(id => id.endsWith("*")).map(id => id.slice(0, -1))) }; // 題號後的 * 代表已答對
     else for (const f of doc.getForm().getFields()) {
       const w = byWord.get(f.getName().replace(/^\d+ /, "")); if (!w) continue;
       ws.add(w);
@@ -255,8 +263,9 @@ function importStep(step) {
   else if (step === "close") { importing = false; incoming = incomingQ = null; notice = ""; }
   else if (step === "read") receive($("#paste").value);
   else if (step === "add" && incomingQ) {
-    const { kind, qs } = incomingQ, set = setOf(kind), fresh = qs.filter(q => !set.has(q.id));
-    fresh.forEach(q => set.add(q.id)); store(kind === "wrong" ? "wrong" : "savedq", set); count();
+    const { kind, qs, ok } = incomingQ, set = setOf(kind), fresh = qs.filter(q => !set.has(q.id));
+    fresh.forEach(q => set.add(q.id)); if (kind === "wrong") { fresh.forEach(q => ok.has(q.id) && redone.add(q.id)); storeWrong(); } else store("savedq", savedQ);
+    count();
     incomingQ = null; notice = `已加入 ${fresh.length} 題到「${nameOf(kind)}」。`;
   }
   else if (step === "add") {
@@ -270,12 +279,19 @@ function importStep(step) {
 }
 
 let savedTab = "words"; // 收藏分頁目前看單字（words）或題目（qs）
-const qRow = q => `<li><div class="row"><button class="open q" data-one="${q.id}"><small>${esc(q.src)}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div></li>`;
+const qRow = (q, kind) => `<li><div class="row"><button class="open q" data-one="${q.id}"><small>${esc(q.src)}${kind === "wrong" && redone.has(q.id) ? '<span class="tag done">已答對</span>' : ""}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}${kind === "wrong" ? `<button class="drop" data-drop="${q.id}" aria-label="移除 ${esc(q.src)}">移除</button>` : ""}</div></li>`;
+function wrongTools() {
+  const todo = wrongs(false).length, done = wrongs(true).length;
+  return `${undo ? `<p class="import" role="status">已移除 ${undo.length} 題。<button class="btn" data-undo>復原</button></p>` : ""}
+    ${todo + done ? `<div class="filters"><label>範圍 <select id="wrong-view" autocomplete="off"><option value="">還沒答對（${todo}）</option><option value="all"${wrongAll ? " selected" : ""}>全部（${todo + done}）</option></select></label>
+    ${done ? `<button class="btn" data-clear>移除已答對的 ${done} 題</button>` : ""}</div>` : ""}`;
+}
 function qBlock(kind, title, none) {
   const qs = qList(kind), wait = making ? " disabled" : "";
-  return `<div class="block"><h3 class="sub">${title}</h3>${qs.length ? `<p class="muted">共 ${qs.length} 題，點題目可以單獨作答。${kind === "wrong" ? "答對後會自動移除，想留著的題目請點星星收藏。" : ""}</p>
+  if (kind === "wrong" && wrong.size && !qs.length) none = "錯題都答對過了。範圍選「全部」，可以再練一次。";
+  return `<div class="block"><h3 class="sub">${title}</h3>${kind === "wrong" ? wrongTools() : ""}${qs.length ? `<p class="muted">${kind === "wrong" ? "答對後會標上「已答對」，確定會了再自己移除。重做和下載只會用到上方選的範圍。" : `共 ${qs.length} 題，點題目可以單獨作答。`}</p>
     <div class="acts"><button class="btn main" data-go="${kind === "wrong" ? "wrong" : "saved-qs"}">${kind === "wrong" ? "重做錯題" : "練習收藏的題目"}</button><button class="btn" data-pdf="${kind}"${wait}>${making === kind ? "PDF 產生中…" : "下載題目卷 PDF"}</button></div>
-    <ul class="list">${qs.map(qRow).join("")}</ul>` : `<div class="empty"><p>${none}</p></div>`}</div>`;
+    <ul class="list">${qs.map(q => qRow(q, kind)).join("")}</ul>` : `<div class="empty"><p>${none}</p></div>`}</div>`;
 }
 function renderSaved() {
   const ws = savedWords(), any = allSaved().length, off = ws.length ? "" : " disabled";
@@ -424,9 +440,9 @@ function pick(k) {
   const q = run.list[run.i]; if (k >= q.opts.length) return;
   run.picked = k;
   report(q, k); // 要在更新錯題之前，才分得出是不是第一次作答
-  if (k === q.ans) { run.right++; if (q.id) wrong.delete(q.id); }
-  else { run.miss.push(q); if (q.id) wrong.add(q.id); }
-  store("wrong", wrong); renderQ();
+  if (k === q.ans) { run.right++; if (wrong.has(q.id)) redone.add(q.id); } // 答對的錯題留著，標成已答對
+  else { run.miss.push(q); if (q.id) { wrong.add(q.id); redone.delete(q.id); } }
+  storeWrong(); renderQ();
 }
 function next() {
   if (++run.i < run.list.length) { run.picked = run.sel = null; return renderQ(); }
@@ -440,6 +456,7 @@ function next() {
 
 /* ---------- 導覽與事件 ---------- */
 function show(tab) {
+  undo = null;
   $("#hero").hidden = tab !== "words";
   ["words", "quiz", "saved", "guide"].forEach(t => {
     $("#v-" + t).hidden = t !== tab;
@@ -488,6 +505,9 @@ document.addEventListener("click", e => {
     document.querySelectorAll(`[data-starq="${d.starq}"]`).forEach(s => { s.setAttribute("aria-pressed", savedQ.has(d.starq)); });
   }
   else if (d.seg) { savedTab = d.seg; importing = false; incoming = incomingQ = null; notice = ""; renderSaved(); $(`[data-seg="${d.seg}"]`).focus({ preventScroll: true }); }
+  else if (d.drop) dropWrong([d.drop]);
+  else if ("clear" in d) dropWrong(wrongs(true).map(q => q.id));
+  else if ("undo" in d) { undo.forEach(([id, ok]) => { wrong.add(id); if (ok) redone.add(id); }); undo = null; storeWrong(); renderSaved(); $("#wrong-view").focus({ preventScroll: true }); }
   else if (d.one) start([qById.get(d.one)]);
   else if (d.open) {
     const li = b.closest("li"), old = $(".detail", li);
@@ -522,6 +542,7 @@ document.addEventListener("change", e => {
   const { hide, mix } = e.target.dataset, on = e.target.checked;
   if (e.target.id === "pdf-file") { if (e.target.files[0]) receivePdf(e.target.files[0]); }
   else if (e.target.id === "lv-saved") { lvSaved = e.target.value; renderSaved(); $("#lv-saved").focus(); }
+  else if (e.target.id === "wrong-view") { wrongAll = !!e.target.value; renderSaved(); $("#wrong-view").focus({ preventScroll: true }); }
   else if (mix) setOrder(mix, on);
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });

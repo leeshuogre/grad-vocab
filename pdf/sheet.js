@@ -73,7 +73,7 @@ window.makeSheet = async function ({ rows, asset, paper, title = "我的字表" 
   const credit = color => text("單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。", MX, y - 20, { color });
 
   if (paper) {
-    doc.setKeywords([`gv-${paper}:${rows.map(q => q.id).join(",")}`]); // 匯入時靠這行認出題目
+    doc.setKeywords([`gv-${paper}:${rows.map(q => q.id + (q.ok ? "*" : "")).join(",")}`]); // 匯入時靠這行認出題目
     const xq = MX + 28, qw = W - MX - xq, IN = 24;
     newPage();
     text(`台政研所單字：${title}`, MX, y - 15, { b: true, size: 16 }); y -= 24;

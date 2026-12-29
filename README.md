@@ -24,7 +24,7 @@
 - 只收單字題與可獨立作答的同義詞題；文法、克漏字、閱讀未收錄
 - 2026-12-30 已把依試題補標的 17 個字寫回 Notion，兩邊內容一致；同日新增 veritable（112 台大 B 第 18 題選項），共 433 個字。重新匯出 `words.js` 時只需再補 `src`（試卷出處）
 - 例句的搭配用法照 Notion 的標記（目標字粗斜體、搭配字粗體，整段底線），在 `words.js` 的 `ex` 用 `_` 包住，例如 `_hedge her bets_`，共 56 個字
-- 收藏的考古題題號存在瀏覽器的 `gv-savedq`，錯題在 `gv-wrong`；題目卷 PDF 把題號寫在 PDF 的關鍵字欄，匯入時靠它還原清單
+- 收藏的考古題題號存在瀏覽器的 `gv-savedq`，錯題在 `gv-wrong`（重做答對的另記在 `gv-redone`，由學生自己移除）；題目卷 PDF 把題號寫在 PDF 的關鍵字欄，匯入時靠它還原清單
 - 收藏的單字可標熟悉度（低、中、高，存在瀏覽器的 `gv-level`），篩選後練習與 PDF 只用篩選出來的單字
 - 收藏分頁可下載字表 PDF（`pdf/sheet.js` 在瀏覽器裡產生，按下載時才載入 `pdf/` 的檔案）與匯入字表；匯入時從 PDF 的核取方塊讀回單字與熟悉度
 - `pdf/` 的字型只含網站用到的字（Chiron GoRound TC，SIL OFL）；`words.js` 或 `questions.js` 有改時，`stamp.sh` 會自動執行 `pdf/fonts.sh` 重新抓取。pdf-lib 與 fontkit 為 MIT 授權
