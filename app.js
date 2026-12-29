@@ -283,7 +283,7 @@ const qRow = (q, kind) => `<li><div class="row"><button class="open q" data-one=
 function wrongTools() {
   const todo = wrongs(false).length, done = wrongs(true).length;
   return `${undo ? `<p class="import" role="status">已移除 ${esc(qById.get(undo.id).src)}。<button class="btn" data-undo>復原</button></p>` : ""}
-    ${todo + done ? `<div class="filters"><label>範圍 <select id="wrong-view" autocomplete="off">${[["", "還沒答對", todo], ["done", "已答對", done], ["all", "全部", todo + done]].map(([v, t, n]) => `<option value="${v}"${v === wrongView ? " selected" : ""}>${t}（${n}）</option>`).join("")}</select></label></div>` : ""}`;
+    ${todo + done ? `<div class="filters"><label>範圍 <select id="wrong-view" autocomplete="off">${[["all", "全部", todo + done], ["", "還沒答對", todo], ["done", "已答對", done]].map(([v, t, n]) => `<option value="${v}"${v === wrongView ? " selected" : ""}>${t}（${n}）</option>`).join("")}</select></label></div>` : ""}`;
 }
 function qBlock(kind, title, none) {
   const qs = qList(kind), wait = making ? " disabled" : "";
