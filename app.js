@@ -149,9 +149,9 @@ const PDFS = {
   saved: { name: "題目卷", file: "收藏的題目", title: "收藏的題目" },
   wrong: { name: "題目卷", file: "錯題", title: "我的錯題" }
 };
-let wrongAll = false, undo = null; // 錯題範圍：預設只看還沒答對的；undo：剛移除的錯題，可以復原
+let wrongView = "", undo = null; // 錯題範圍：空白是還沒答對，done 是已答對，all 是全部；undo：剛移除的錯題，可以復原
 const wrongs = done => questions.filter(q => wrong.has(q.id) && redone.has(q.id) === done);
-const qList = kind => kind === "wrong" ? [...wrongs(false), ...(wrongAll ? wrongs(true) : [])] : questions.filter(q => savedQ.has(q.id));
+const qList = kind => kind === "wrong" ? [...(wrongView === "done" ? [] : wrongs(false)), ...(wrongView ? wrongs(true) : [])] : questions.filter(q => savedQ.has(q.id));
 const storeWrong = () => { store("wrong", wrong); store("redone", redone); };
 function dropWrong(id) {
   undo = { id, ok: redone.has(id) };
@@ -283,11 +283,11 @@ const qRow = (q, kind) => `<li><div class="row"><button class="open q" data-one=
 function wrongTools() {
   const todo = wrongs(false).length, done = wrongs(true).length;
   return `${undo ? `<p class="import" role="status">已移除 ${esc(qById.get(undo.id).src)}。<button class="btn" data-undo>復原</button></p>` : ""}
-    ${todo + done ? `<div class="filters"><label>範圍 <select id="wrong-view" autocomplete="off"><option value="">還沒答對（${todo}）</option><option value="all"${wrongAll ? " selected" : ""}>全部（${todo + done}）</option></select></label></div>` : ""}`;
+    ${todo + done ? `<div class="filters"><label>範圍 <select id="wrong-view" autocomplete="off">${[["", "還沒答對", todo], ["done", "已答對", done], ["all", "全部", todo + done]].map(([v, t, n]) => `<option value="${v}"${v === wrongView ? " selected" : ""}>${t}（${n}）</option>`).join("")}</select></label></div>` : ""}`;
 }
 function qBlock(kind, title, none) {
   const qs = qList(kind), wait = making ? " disabled" : "";
-  if (kind === "wrong" && wrong.size && !qs.length) none = "錯題都答對過了。範圍選「全部」，可以再練一次。";
+  if (kind === "wrong" && wrong.size && !qs.length) none = wrongView ? "還沒有已答對的錯題。重做答對後，就會出現在這裡。" : "錯題都答對過了。範圍選「已答對」，可以再練一次。";
   return `<div class="block"><h3 class="sub">${title}</h3>${kind === "wrong" ? wrongTools() : ""}${qs.length ? `<p class="muted">${kind === "wrong" ? "答對後會標上「已答對」，確定會了再自己移除。重做和下載只會用到上方選的範圍。" : `共 ${qs.length} 題，點題目可以單獨作答。`}</p>
     <div class="acts"><button class="btn main" data-go="${kind === "wrong" ? "wrong" : "saved-qs"}">${kind === "wrong" ? "重做錯題" : "練習收藏的題目"}</button><button class="btn" data-pdf="${kind}"${wait}>${making === kind ? "PDF 產生中…" : "下載題目卷 PDF"}</button></div>
     <ul class="list">${qs.map(q => qRow(q, kind)).join("")}</ul>` : `<div class="empty"><p>${none}</p></div>`}</div>`;
@@ -540,7 +540,7 @@ document.addEventListener("change", e => {
   const { hide, mix } = e.target.dataset, on = e.target.checked;
   if (e.target.id === "pdf-file") { if (e.target.files[0]) receivePdf(e.target.files[0]); }
   else if (e.target.id === "lv-saved") { lvSaved = e.target.value; renderSaved(); $("#lv-saved").focus(); }
-  else if (e.target.id === "wrong-view") { wrongAll = !!e.target.value; renderSaved(); $("#wrong-view").focus({ preventScroll: true }); }
+  else if (e.target.id === "wrong-view") { wrongView = e.target.value; renderSaved(); $("#wrong-view").focus({ preventScroll: true }); }
   else if (mix) setOrder(mix, on);
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
