@@ -153,9 +153,9 @@ let wrongAll = false, undo = null; // 錯題範圍：預設只看還沒答對的
 const wrongs = done => questions.filter(q => wrong.has(q.id) && redone.has(q.id) === done);
 const qList = kind => kind === "wrong" ? [...wrongs(false), ...(wrongAll ? wrongs(true) : [])] : questions.filter(q => savedQ.has(q.id));
 const storeWrong = () => { store("wrong", wrong); store("redone", redone); };
-function dropWrong(ids) {
-  undo = ids.map(id => [id, redone.has(id)]);
-  ids.forEach(id => { wrong.delete(id); redone.delete(id); });
+function dropWrong(id) {
+  undo = { id, ok: redone.has(id) };
+  wrong.delete(id); redone.delete(id);
   storeWrong(); renderSaved(); $("[data-undo]").focus({ preventScroll: true });
 }
 async function download(kind) {
@@ -282,9 +282,8 @@ let savedTab = "words"; // 收藏分頁目前看單字（words）或題目（qs�
 const qRow = (q, kind) => `<li><div class="row"><button class="open q" data-one="${q.id}"><small>${esc(q.src)}${kind === "wrong" && redone.has(q.id) ? '<span class="tag done">已答對</span>' : ""}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}${kind === "wrong" ? `<button class="drop" data-drop="${q.id}" aria-label="移除 ${esc(q.src)}">移除</button>` : ""}</div></li>`;
 function wrongTools() {
   const todo = wrongs(false).length, done = wrongs(true).length;
-  return `${undo ? `<p class="import" role="status">已移除 ${undo.length} 題。<button class="btn" data-undo>復原</button></p>` : ""}
-    ${todo + done ? `<div class="filters"><label>範圍 <select id="wrong-view" autocomplete="off"><option value="">還沒答對（${todo}）</option><option value="all"${wrongAll ? " selected" : ""}>全部（${todo + done}）</option></select></label>
-    ${done ? `<button class="btn" data-clear>移除已答對的 ${done} 題</button>` : ""}</div>` : ""}`;
+  return `${undo ? `<p class="import" role="status">已移除 ${esc(qById.get(undo.id).src)}。<button class="btn" data-undo>復原</button></p>` : ""}
+    ${todo + done ? `<div class="filters"><label>範圍 <select id="wrong-view" autocomplete="off"><option value="">還沒答對（${todo}）</option><option value="all"${wrongAll ? " selected" : ""}>全部（${todo + done}）</option></select></label></div>` : ""}`;
 }
 function qBlock(kind, title, none) {
   const qs = qList(kind), wait = making ? " disabled" : "";
@@ -505,9 +504,8 @@ document.addEventListener("click", e => {
     document.querySelectorAll(`[data-starq="${d.starq}"]`).forEach(s => { s.setAttribute("aria-pressed", savedQ.has(d.starq)); });
   }
   else if (d.seg) { savedTab = d.seg; importing = false; incoming = incomingQ = null; notice = ""; renderSaved(); $(`[data-seg="${d.seg}"]`).focus({ preventScroll: true }); }
-  else if (d.drop) dropWrong([d.drop]);
-  else if ("clear" in d) dropWrong(wrongs(true).map(q => q.id));
-  else if ("undo" in d) { undo.forEach(([id, ok]) => { wrong.add(id); if (ok) redone.add(id); }); undo = null; storeWrong(); renderSaved(); $("#wrong-view").focus({ preventScroll: true }); }
+  else if (d.drop) dropWrong(d.drop);
+  else if ("undo" in d) { wrong.add(undo.id); if (undo.ok) redone.add(undo.id); undo = null; storeWrong(); renderSaved(); $("#wrong-view").focus({ preventScroll: true }); }
   else if (d.one) start([qById.get(d.one)]);
   else if (d.open) {
     const li = b.closest("li"), old = $(".detail", li);
