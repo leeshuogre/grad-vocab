@@ -26,6 +26,13 @@
 - 例句的搭配用法照 Notion 的標記（目標字粗斜體、搭配字粗體，整段底線），在 `words.js` 的 `ex` 用 `_` 包住，例如 `_hedge her bets_`，共 56 個字
 - 收藏分頁可列印字表（存成 PDF 後，連結用 `?list#add=單字,單字` 帶單字）與匯入字表；連結的網址必須和頁面不同，PDF 才會保留
 
+## 答錯率統計
+
+- `stats/worker.js` 是 Cloudflare Worker（grad-vocab-stats），`stats/schema.sql` 是 D1 資料表；兩者在 Cloudflare 後台手動更新，改這裡的檔案不會自動部署
+- 只存每題四個選項的累計人次，不存個人資料；Worker 的 Logs 已關閉
+- 每個瀏覽器每題只送第一次作答，滿 20 人次才顯示答錯率；答錯率達 30% 的題目滿 5 題，選單才出現「高錯題」
+- 答錯率依 `questions.js` 的答案即時計算，更正答案後會自動重算；若更動題號或選項順序，要同時處理舊資料
+
 ## 更新網站
 
 改完 `style.css`、`words.js`、`questions.js` 或 `app.js`，commit 前先執行 `sh stamp.sh`，更新 `index.html` 裡的版本號，避免瀏覽器混用新舊檔案。

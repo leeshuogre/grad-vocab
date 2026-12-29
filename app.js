@@ -207,12 +207,43 @@ function startTimer() {
     $("#sec").textContent = Math.ceil(left / 1000);
   }, 100);
 }
+/* ---------- 大家的作答統計（匿名，程式在 stats/） ---------- */
+const STATS_URL = "https://grad-vocab-stats.leeshuogre.workers.dev/"; // Cloudflare Worker 網址；空白時不記錄也不顯示
+const MIN_ANSWERS = 20; // 滿幾人次才顯示答錯率
+const answered = load("answered"); // 每個瀏覽器每題只送第一次作答
+let stats = {};
+function rateOf(q) {
+  const n = stats[q.id], sum = n ? n.reduce((a, b) => a + b, 0) : 0;
+  if (sum < MIN_ANSWERS) return null;
+  const top = n.map((c, k) => [c, k]).filter(x => x[1] !== q.ans).sort((a, b) => b[0] - a[0])[0];
+  return { sum, rate: 1 - n[q.ans] / sum, trap: top[0] ? top[1] : -1 };
+}
+const hardest = () => questions.map(q => [q, rateOf(q)]).filter(x => x[1] && x[1].rate >= .3).sort((a, b) => b[1].rate - a[1].rate).map(x => x[0]);
+async function loadStats() {
+  if (!STATS_URL) return;
+  try {
+    const r = await fetch(STATS_URL); if (!r.ok) return;
+    stats = await r.json();
+    if (!$("#v-quiz").hidden && !run) renderMenu();
+  } catch { /* 連不上時照常練習 */ }
+}
+function report(q, k) {
+  if (!STATS_URL || !q.id || k < 0 || answered.has(q.id) || wrong.has(q.id)) return;
+  answered.add(q.id); store("answered", answered);
+  fetch(STATS_URL, { method: "POST", body: JSON.stringify({ q: q.id, p: k }), keepalive: true }).catch(() => {});
+}
+function rateHTML(q) {
+  const r = q.id && rateOf(q); if (!r) return "";
+  return `<p class="muted">答錯率 ${Math.round(r.rate * 100)}%（${r.sum} 人次作答${r.trap >= 0 ? `，最多人誤選 ${"ABCD"[r.trap]}` : ""}）</p>`;
+}
+
 function renderMenu() {
+  const hard = hardest().length;
   run = null; stopTimer();
   $("#v-quiz").innerHTML = `<h2>選一種練習</h2><div class="menu">
     <div class="panel"><h3>考古題</h3><p>112–115 學年度台大、政大的單字原題，每題附線索與相關單字。</p>
       <p class="big">${questions.length}<small>題</small></p>
-      <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option>${[...new Set(EXAMS.map(e => e.year))].map(y => `<optgroup label="${y} 學年度">${EXAMS.filter(e => e.year === y).map(e => `<option value="${e.id}">${y} ${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <div class="filters"><label>試卷 <select id="exam"><option value="">全部混合</option>${hard >= 5 ? `<option value="hard">高錯題（${hard} 題，從答錯率最高的開始）</option>` : ""}${[...new Set(EXAMS.map(e => e.year))].map(y => `<optgroup label="${y} 學年度">${EXAMS.filter(e => e.year === y).map(e => `<option value="${e.id}">${y} ${e.school} ${e.paper}（${e.items.length} 題）</option>`).join("")}</optgroup>`).join("")}</select></label>
       <label>題數 <select id="exam-n"><option>10</option><option>20</option><option value="999">全部</option></select></label></div>
       <button class="btn" data-go="exam">開始考古題</button></div>
     <div class="panel b"><h3>單字快測</h3><p>看英文選中文，每題限時 ${LIMIT} 秒，時間到算答錯。</p>
@@ -233,6 +264,7 @@ function start(list) {
 const starters = {
   exam: () => {
     const id = $("#exam").value, n = +$("#exam-n").value;
+    if (id === "hard") return start(hardest().slice(0, n));
     const pool = questions.filter(q => !id || q.exam === id);
     start(n >= pool.length && id ? pool : shuffle(pool).slice(0, n)); // 整份試卷依原題號
   },
@@ -256,6 +288,7 @@ function renderQ() {
     }).join("")}</div>
     ${done ? `<div class="after"><h3 role="status" class="${picked === q.ans ? "yes" : ""}">${picked === q.ans ? "答對了" : `${picked < 0 ? "時間到" : "答錯了"}，正解是 ${"ABCD"[q.ans]}`}</h3>
       ${q.note ? `<p>${esc(q.note)}</p>` : ""}
+      ${rateHTML(q)}
       ${rel.length ? `<p class="muted gap">字表裡的相關單字，點開看解釋</p><ul class="list">${rel.map(row).join("")}</ul>` : ""}
       <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : q.word ? "" : `<div class="foot"><button class="btn main" id="confirm" disabled>先選一個答案</button></div>`}</div>`;
   if (done) { const n = $("#next"); n.focus({ preventScroll: true }); }
@@ -274,6 +307,7 @@ function pick(k) {
   if (!run || run.done || run.picked !== null) return;
   const q = run.list[run.i]; if (k >= q.opts.length) return;
   run.picked = k;
+  report(q, k); // 要在更新錯題之前，才分得出是不是第一次作答
   if (k === q.ans) { run.right++; if (q.id) wrong.delete(q.id); }
   else { run.miss.push(q); if (q.id) wrong.add(q.id); }
   store("wrong", wrong); renderQ();
@@ -366,5 +400,5 @@ document.addEventListener("change", e => {
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
 
-count(); renderToday(); renderList(); if (!readLink()) show("words");
+loadStats(); count(); renderToday(); renderList(); if (!readLink()) show("words");
 window.addEventListener("hashchange", readLink);
