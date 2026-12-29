@@ -154,6 +154,14 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 @keyframes drain { to { transform: scaleX(0); } }
 
 /* 收藏 */
+.qacts { display: flex; align-items: center; gap: 4px; flex: none; }
+.seg { display: inline-flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 26px; background: var(--soft); }
+.seg button { min-width: 96px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: none; font-weight: 500; }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); font-weight: 700; }
+.sub { font-size: 22px; font-weight: 900; }
+.seg ~ .block { margin-top: 28px; } .seg + .block { margin-top: 0; }
+.open.q { grid-template-columns: minmax(0, 1fr); gap: 2px; } .open.q small { margin: 0; }
+.cut { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .block { margin-bottom: 44px; }
 .block > .muted { margin-top: 4px; }
 .block .list { margin-top: 14px; }

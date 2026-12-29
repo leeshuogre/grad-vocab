@@ -1,18 +1,19 @@
-/* 產生字表 PDF（A4）。按下載時才由 app.js 載入；rows：[{ w, pos, zh, level, ex: [HTML] }] */
-window.makeSheet = async function ({ rows, asset }) {
+/* 產生字表或題目卷 PDF（A4）。按下載時才由 app.js 載入
+   字表 rows：[{ w, pos, zh, level, ex: [HTML] }]；題目卷（paper 為 saved 或 wrong）rows：questions 裡的題目 */
+window.makeSheet = async function ({ rows, asset, paper, title = "我的字表" }) {
   const { PDFDocument, PDFHexString, PDFName, rgb, degrees } = PDFLib;
   const get = async f => { const r = await fetch(asset(f)); if (!r.ok) throw new Error(f); return r.arrayBuffer(); };
-  const [a, b, bold, png] = await Promise.all(["a.ttf", "b.ttf", "bold.ttf", "watermark.png"].map(get));
+  const [png, a, b, bold, c] = await Promise.all(["watermark.png", "a.ttf", "b.ttf", "bold.ttf", ...(paper ? ["c.ttf"] : [])].map(get));
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  doc.setTitle("台政研所單字：我的字表"); doc.setAuthor("李碩"); doc.setLanguage("zh-Hant");
+  doc.setTitle(`台政研所單字：${title}`); doc.setAuthor("李碩"); doc.setLanguage("zh-Hant");
   const F = {};
-  for (const [k, v] of Object.entries({ a, b, bold })) { const font = await doc.embedFont(v, { features: { liga: false, clig: false, dlig: false } }); /* 連字的寬度會算錯 */ F[k] = { font, set: new Set(font.getCharacterSet()) }; }
+  for (const [k, v] of Object.entries({ a, b, bold, ...(c && { c }) })) { const font = await doc.embedFont(v, { features: { liga: false, clig: false, dlig: false } }); /* 連字的寬度會算錯 */ F[k] = { font, set: new Set(font.getCharacterSet()) }; }
   const mark = await doc.embedPng(png);
 
   const W = 595.28, H = 841.89, MX = 34, MY = 40, SIZE = 10.5, LINE = 15.4, PAD = 5, MARK = 312;
   const BLACK = rgb(0, 0, 0), GREY = rgb(.35, .35, .35), RULE = rgb(.67, .67, .67), PALE = rgb(.92, .92, .92), HANDLE = "@shuoleegre";
-  const fontOf = (c, isBold) => (isBold && F.bold.set.has(c.codePointAt(0)) ? F.bold : F.a.set.has(c.codePointAt(0)) ? F.a : F.b).font;
+  const fontOf = (c, isBold) => (isBold && F.bold.set.has(c.codePointAt(0)) ? F.bold : F.a.set.has(c.codePointAt(0)) ? F.a : F.c && F.c.set.has(c.codePointAt(0)) ? F.c : F.b).font;
 
   // 文字先拆成 [{ t, b, i, u }]，再依字型切段
   const fromHTML = html => {
@@ -33,11 +34,11 @@ window.makeSheet = async function ({ rows, asset }) {
     return out.map(s => ({ ...s, w: s.font.widthOfTextAtSize(s.t, size) }));
   });
   const width = segs => segs.reduce((n, s) => n + s.w, 0);
-  // 英文在空白處換行，中文逐字換行，標點不放行首
+  // 英文在空白處換行，中文逐字換行，標點不放行首，上引號不放行尾
   function wrap(runs, max, size = SIZE) {
     const units = [[]];
-    for (const r of runs) for (const t of r.t.match(/\s+|[^\s\u2e80-\u9fff\uff00-\uffef]+|[\u2e80-\u9fff\uff00-\uffef][，。；：、）]*/g) || []) {
-      const cjk = /[\u2e80-\u9fff\uff00-\uffef]/.test(t[0]), cur = units[units.length - 1];
+    for (const r of runs) for (const t of r.t.match(/\s+|[「『（]*[^\s\u2e80-\u9fff\uff00-\uffef]+[，。；：、）」』？！]*|[「『（]*[\u2e80-\u9fff\uff00-\uffef][，。；：、）」』？！]*/g) || []) {
+      const cjk = !/[^\s\u2e80-\u9fff\uff00-\uffef]/.test(t), cur = units[units.length - 1];
       if (/^\s/.test(t)) units.push([{ ...r, t: " " }], []);
       else if (cjk) units.push([{ ...r, t }], []);
       else cur.push({ ...r, t });
@@ -64,14 +65,53 @@ window.makeSheet = async function ({ rows, asset }) {
   const text = (t, x, base, o = {}) => draw(split([{ t, b: o.b }], o.size || SIZE), x, base, o.size, o.color);
   const rule = () => page.drawLine({ start: { x: MX, y }, end: { x: W - MX, y }, thickness: .6, color: RULE });
 
-  const wordLines = rows.map(r => split([{ t: r.w, b: true }, { t: " " + r.pos }], SIZE));
-  const LEVELS = ["低", "中", "高"], BOX = 10, STEP = 18; // 熟悉度方塊
-  const xn = MX + LEVELS.length * STEP + 4, xw = xn + 24, xz = xw + Math.max(60, ...wordLines.map(width)) + 12, zw = 106, xe = xz + zw + 12, ew = W - MX - xe - 4;
   function newPage() {
     page = doc.addPage([W, H]); y = H - MY;
     page.drawImage(mark, { x: (W - MARK) / 2, y: (H - MARK) / 2 + 20, width: MARK, height: MARK });
     page.drawText(HANDLE, { x: (W - F.bold.font.widthOfTextAtSize(HANDLE, 34)) / 2, y: (H - MARK) / 2 - 18, size: 34, font: F.bold.font, color: PALE });
   }
+  const credit = color => text("單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。", MX, y - 20, { color });
+
+  if (paper) {
+    doc.setKeywords([`gv-${paper}:${rows.map(q => q.id).join(",")}`]); // 匯入時靠這行認出題目
+    const xq = MX + 28, qw = W - MX - xq, IN = 24;
+    newPage();
+    text(`台政研所單字：${title}`, MX, y - 15, { b: true, size: 16 }); y -= 24;
+    text(`共 ${rows.length} 題，答案與解說在最後。到網站的「收藏」匯入這份 PDF，可以把題目加回去。`, MX, y - 11, { color: GREY }); y -= 34;
+    rows.forEach((q, k) => {
+      const stem = wrap(q.stem.replace("___", "______").split(/\*(.+?)\*/).map((t, i) => i % 2 ? { t, b: true, u: true } : { t }), qw);
+      const wide = Math.max(...q.opts.map(o => width(split([{ t: o }], SIZE)))) + IN + 8, cols = wide <= qw / 4 ? 4 : wide <= qw / 2 ? 2 : 1;
+      const opts = q.opts.map(o => wrap([{ t: o }], qw / cols - IN)), lines = [];
+      for (let i = 0; i < 4; i += cols) lines.push(Math.max(...opts.slice(i, i + cols).map(l => l.length)));
+      const h = (1 + stem.length + lines.reduce((n, l) => n + l, 0)) * LINE + 4;
+      if (y - h < MY) newPage();
+      text(`${k + 1}.`, MX, y - 11, { b: true }); text(q.src, xq, y - 11, { size: 9, color: GREY }); y -= LINE;
+      stem.forEach(l => { draw(l, xq, y - 11); y -= LINE; }); y -= 4;
+      lines.forEach((n, r) => {
+        opts.slice(r * cols, (r + 1) * cols).forEach((ls, i) => {
+          const x = xq + i * qw / cols;
+          text(`(${"ABCD"[r * cols + i]})`, x, y - 11); ls.forEach((l, j) => draw(l, x + IN, y - 11 - j * LINE));
+        });
+        y -= n * LINE;
+      });
+      y -= 16;
+    });
+    newPage(); // 答案另起一頁，可以和題目分開
+    text("答案與解說", MX, y - 15, { b: true, size: 16 }); y -= 18;
+    text("考古題原卷未附答案，本站答案為擬答，尚未審定。", MX, y - 20, { color: GREY }); y -= LINE; credit(GREY); y -= 32; rule();
+    rows.forEach((q, k) => {
+      const note = wrap([{ t: q.note || "" }], qw - IN), h = Math.max(1, note.length) * LINE + PAD * 2;
+      if (y - h < MY) { newPage(); rule(); }
+      const top = y - PAD - 11;
+      text(`${k + 1}.`, MX, top); text("ABCD"[q.ans], xq, top, { b: true }); note.forEach((l, i) => draw(l, xq + IN, top - i * LINE));
+      y -= h; rule();
+    });
+    return doc.save();
+  }
+
+  const wordLines = rows.map(r => split([{ t: r.w, b: true }, { t: " " + r.pos }], SIZE));
+  const LEVELS = ["低", "中", "高"], BOX = 10, STEP = 18; // 熟悉度方塊
+  const xn = MX + LEVELS.length * STEP + 4, xw = xn + 24, xz = xw + Math.max(60, ...wordLines.map(width)) + 12, zw = 106, xe = xz + zw + 12, ew = W - MX - xe - 4;
   function head() {
     text("熟悉度", MX + (LEVELS.length * STEP - 26) / 2, y - 8, { size: 8, color: GREY }); y -= 9;
     LEVELS.forEach((l, i) => text(l, MX + i * STEP + (STEP - SIZE) / 2, y - 11, { b: true }));
@@ -117,7 +157,7 @@ window.makeSheet = async function ({ rows, asset }) {
     y -= h; rule();
   });
   if (y - 24 < MY) newPage();
-  text("單字整理：李碩（Instagram：shuoleegre）。轉載請註明作者與來源，禁止商業使用。", MX, y - 20);
+  credit();
   doc.catalog.set(PDFName.of("AcroForm"), cx.obj({ Fields: fields }));
   return doc.save({ updateFieldAppearances: false });
 };
