@@ -191,7 +191,7 @@ function renderQ() {
       return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : q.word ? "" : 'aria-pressed="false"'}><span class="abc">${"ABCD"[k]}</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
     }).join("")}</div>
     ${done ? `<div class="after"><h3 role="status" class="${picked === q.ans ? "yes" : ""}">${picked === q.ans ? "答對了" : `${picked < 0 ? "時間到" : "答錯了"}，正解是 ${"ABCD"[q.ans]}`}</h3>
-      ${q.note ? `<p>${esc(q.note)} <span class="muted">擬答，尚未審定</span></p>` : ""}
+      ${q.note ? `<p>${esc(q.note)}</p>` : ""}
       ${rel.length ? `<p class="muted gap">字表裡的相關單字，點開看解釋</p><ul class="list">${rel.map(row).join("")}</ul>` : ""}
       <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : q.word ? "" : `<div class="foot"><button class="btn main" id="confirm" disabled>先選一個答案</button></div>`}</div>`;
   if (done) { const n = $("#next"); n.focus({ preventScroll: true }); }
