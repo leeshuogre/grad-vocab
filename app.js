@@ -119,7 +119,7 @@ function renderToday() {
 // 下載與匯入字表：PDF 上的連結把單字放在網址 #add= 後面，點開就能匯入
 let making = false, importing = false, incoming = null, notice = "";
 const savedWords = () => inOrder(WORDS.filter(w => saved.has(w.w)), "saved");
-const PDF_V = "ca12b304"; // 由 stamp.sh 更新
+const PDF_V = "44db58d2"; // 由 stamp.sh 更新
 const asset = f => `pdf/${f}?v=${PDF_V}`;
 const loadScript = f => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = asset(f); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s);

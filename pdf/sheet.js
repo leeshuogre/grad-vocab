@@ -11,7 +11,7 @@ window.makeSheet = async function ({ rows, link, asset }) {
   const mark = await doc.embedPng(png);
 
   const W = 595.28, H = 841.89, MX = 34, MY = 40, SIZE = 10.5, LINE = 15.4, PAD = 5, MARK = 312;
-  const BLACK = rgb(0, 0, 0), GREY = rgb(.35, .35, .35), RULE = rgb(.67, .67, .67), LINK = rgb(.54, .27, .11);
+  const BLACK = rgb(0, 0, 0), GREY = rgb(.35, .35, .35), RULE = rgb(.67, .67, .67), LINK = rgb(.54, .27, .11), PALE = rgb(.92, .92, .92), HANDLE = "@shuoleegre";
   const fontOf = (c, isBold) => (isBold && F.bold.set.has(c.codePointAt(0)) ? F.bold : F.a.set.has(c.codePointAt(0)) ? F.a : F.b).font;
 
   // 文字先拆成 [{ t, b, i, u }]，再依字型切段
@@ -68,7 +68,8 @@ window.makeSheet = async function ({ rows, link, asset }) {
   const xw = MX + 28, xz = xw + Math.max(60, ...wordLines.map(width)) + 12, zw = 118, xe = xz + zw + 12, ew = W - MX - xe - 4;
   function newPage() {
     page = doc.addPage([W, H]); y = H - MY;
-    page.drawImage(mark, { x: (W - MARK) / 2, y: (H - MARK) / 2, width: MARK, height: MARK });
+    page.drawImage(mark, { x: (W - MARK) / 2, y: (H - MARK) / 2 + 20, width: MARK, height: MARK });
+    page.drawText(HANDLE, { x: (W - F.bold.font.widthOfTextAtSize(HANDLE, 34)) / 2, y: (H - MARK) / 2 - 18, size: 34, font: F.bold.font, color: PALE });
   }
   function head() {
     text("單字", xw, y - 11, { b: true }); text("中文", xz, y - 11, { b: true }); text("例句", xe, y - 11, { b: true });
