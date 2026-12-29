@@ -24,3 +24,7 @@
 - 只收單字題與可獨立作答的同義詞題；文法、克漏字、閱讀未收錄
 - 2026-12-30 已把依試題補標的 17 個字寫回 Notion，兩邊內容一致；同日新增 veritable（112 台大 B 第 18 題選項），共 433 個字。重新匯出 `words.js` 時只需再補 `src`（試卷出處）
 - 例句的搭配用法照 Notion 的標記（目標字粗斜體、搭配字粗體，整段底線），在 `words.js` 的 `ex` 用 `_` 包住，例如 `_hedge her bets_`，共 56 個字
+
+## 更新網站
+
+改完 `style.css`、`words.js`、`questions.js` 或 `app.js`，commit 前先執行 `sh stamp.sh`，更新 `index.html` 裡的版本號，避免瀏覽器混用新舊檔案。
