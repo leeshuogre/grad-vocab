@@ -214,7 +214,7 @@ window.EXAMS = [
     [13, "The artist ___ a brilliant painting that captured the essence of the sunset.", ["consisted", "reconciled", "surrendered", "conceived"], "D", "conceive 是「構思出」。"],
     [14, "Students often feel a mix of excitement and nervousness as they ___ on their college journey.", ["advocate", "promote", "embark", "identify"], "C", "embark on 是「展開」。"],
     [15, "The journalist wrote a ___ article that addressed controversial issues and prompted public debate.", ["provocative", "stagnant", "affluent", "cumulative"], "A", "引發公眾辯論，是「激發討論的」。"],
-    [26, "It is common for people *to scoff at tears* as a behavior and a subject of investigation.", ["To honor tears", "To surrender to tears", "To make contempt of tears", "To wipe away tears"], "C", "scoff at 是「嘲笑、輕視」。本題選自閱讀測驗。"]
+    [26, "It is common for people *to scoff at tears* as a behavior and a subject of investigation. Tears are, they say, feminine, self-indulgent and melodramatic. It is not hard to notice, in those beliefs, the patriarchal assumptions about what should be valued and what should be mocked.", ["To honor tears", "To surrender to tears", "To make contempt of tears", "To wipe away tears"], "C", "後文說這些人認為眼淚任性又誇張，還提到 mocked（被嘲笑），可知 scoff at 是「嘲笑、輕視」。本題選自閱讀測驗。"]
   ]},
   { id: "nccu-113-b", school: "政大", year: "113", paper: "英文 B", items: [
     [1, "Around a year ago, the file was ___ because a worker erroneously marked it as inactive.", ["archived", "celebrated", "escorted", "reconciled"], "A", "被標為停用的檔案會「封存」。"],
@@ -232,7 +232,7 @@ window.EXAMS = [
     [13, "The pathway is designated for cyclists and ___, and motorists will face fines if they use it.", ["spectators", "moderators", "tenants", "pedestrians"], "D", "與自行車騎士共用步道的是「行人」。"],
     [14, "Three hundred people in the village ___ in the earthquake, leaving only a handful of survivors.", ["mingled", "devoured", "perished", "catered"], "C", "只剩少數生還者，其他人「罹難」。"],
     [15, "This business is highly ___, enabling me to earn a large amount of income.", ["mischievous", "lucrative", "aesthetic", "cynical"], "B", "收入高，是「獲利豐厚的」。"],
-    [35, "No elaborate recipes or concerns about urban legends are needed to *relish* this treat fully.", ["convert", "savor", "enhance", "conquer"], "B", "relish = savor（盡情品味）。本題選自閱讀測驗。"]
+    [35, "Nevertheless, the true essence of Pop Rocks lies in the simple joy of consuming them straight from the bag, enjoying the delightful popping sensation in your mouth. No elaborate recipes or concerns about urban legends are needed to *relish* this treat fully.", ["convert", "savor", "enhance", "conquer"], "B", "前句的 joy、enjoying 都在說享受這款糖果，所以 relish = savor（盡情品味）。本題選自閱讀測驗。"]
   ]},
 
   /* ---------- 112 學年度 ---------- */
@@ -253,7 +253,7 @@ window.EXAMS = [
     [18, "He is a great poet ___ his work has had a great influence on other writers.", ["apart from", "provided that", "on top of which", "in the sense that"], "D", "in the sense that 說明在什麼意義上稱得上偉大。"],
     [19, "It is hard to ___ between these two similar plants.", ["differ", "different", "differentiate", "difference"], "C", "differentiate between 是「區分」。"],
     [20, "I am afraid my English ___ poorly with hers.", ["competes", "compares", "combines", "contributes"], "B", "compare poorly with 是「比不上」。"],
-    [47, "Adopting this perspective instills the idea that our best days are behind us and a *yearning* for “the good old days.”", ["desire", "slogan", "complaint", "memory"], "A", "yearning for 是「渴望、嚮往」。本題選自閱讀測驗。"]
+    [47, "Rosy retrospection has also been linked to a “declinist” perspective: the belief that a situation is in decline and heading, in the long run, toward collapse. Adopting this perspective instills the idea that our best days are behind us and a *yearning* for “the good old days.” Declinist arguments are often used by politicians, and although historians have shown that they are frequently false, they can effectively appeal to a bias toward a past that looks enviable in retrospect.", ["desire", "slogan", "complaint", "memory"], "A", "覺得現況走下坡、過去令人羨慕（enviable），所以會嚮往從前；yearning for 是「渴望、嚮往」。本題選自閱讀測驗。"]
   ]},
   { id: "ntu-112-b", school: "台大", year: "112", paper: "英文 B", items: [
     [1, "Although the rising tide of joblessness is beginning to ___ in some major economies, overall, unemployment levels continue to be high, as GDP growth in most economies has not yet translated into significant job growth.", ["ebb", "rise", "surge", "roam"], "A", "although 與 tide 都指向「退潮、減退」。"],
