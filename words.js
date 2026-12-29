@@ -1,4 +1,4 @@
-// 由 Notion 字表匯出（2026-12-28，全部 434 筆，coalition 兩筆合併，inhibit 已刪除）。year 空白代表 Notion 沒有標記年度。另依試題補標部分字的年度與學校，並由試題比對出 src（試卷出處），說明見 README，重新匯出時要再補。
+// 由 Notion 字表匯出（2026-12-28，全部 434 筆，coalition 兩筆合併，inhibit 已刪除）。year 空白代表 Notion 沒有標記年度。src（試卷出處）由試題比對而來，Notion 沒有這一欄，重新匯出時要再補。
 window.WORDS=[
   {"w":"abate","pos":"v","zh":"減弱，緩和","en":"to become less intense or widespread","der":"abatement (n)","ex":"Public concern gradually abated as clearer information became available.","school":["台大"],"year":["112"],"src":["112 台大 A"],"lv":"研所必備"},
   {"w":"abdicate","pos":"v","zh":"退位，放棄責任","en":"to give up power, responsibility, or a role formally","der":"","ex":"[原題] When King James abdicated three years later, Dryden’s political credibility was gone, and he lost the laureateship to a poet he had savaged in verse several years before.","school":["政大"],"year":["112"],"src":["112 政大 B"],"lv":"研所必備"},

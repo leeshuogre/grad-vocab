@@ -19,6 +19,6 @@
 
 - 考古題答案與解題線索為擬答，原卷未附答案，需審定
 - 出處（`src`，如「115 台大 A」）由試題選項與「115 台政字彙整理」比對而來，Notion 沒有這個欄位。沒有標年度的字顯示「字表未標出處」
-- inhibit 已刪除：110–115 台大、政大考卷都找不到，疑為 114 台大 A 第 2 題 interpret 之誤。Notion 若還沒刪，重新匯出時要再刪
+- inhibit 已刪除：110–115 台大、政大考卷都找不到，疑為 114 台大 A 第 2 題 interpret 之誤，Notion 也已刪除
 - 只收單字題與可獨立作答的同義詞題；文法、克漏字、閱讀未收錄
-- 下列 14 個字的年度是依試題選項補標，Notion 尚未標記，重新匯出 `words.js` 時要再補：114 年 precedent、robust、transparent、superficial、explicit、obscure、reckless、indifferent；113 年 advocate、perish、facilitate、conceive、relish；112 年 concession。另依試題補上：deliberate 114 年、contradict 政大、hedge 115 台大
+- 2026-12-30 已把依試題補標的 17 個字寫回 Notion，兩邊 432 個字的內容一致。重新匯出 `words.js` 時只需再補 `src`（試卷出處）
