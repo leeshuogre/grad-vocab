@@ -388,7 +388,7 @@ const vocabQ = w => {
 };
 function start(list) {
   if (!list.length) return;
-  run = { list, i: 0, right: 0, miss: [], picked: null, back: run && !$("#v-quiz").hidden ? run.back : $("#v-saved").hidden ? "quiz" : "saved" }; // 從收藏開始的，結束後回收藏
+  run = { list, i: 0, right: 0, miss: [], log: [], picked: null, back: run && !$("#v-quiz").hidden ? run.back : $("#v-saved").hidden ? "quiz" : "saved" }; // 從收藏開始的，結束後回收藏
   show("quiz"); renderQ();
 }
 const starters = {
@@ -405,6 +405,11 @@ const starters = {
 };
 
 const stemHTML = s => esc(s).replace(/\*(.+?)\*/g, "<strong><u>$1</u></strong>").replace("___", '<span aria-label="空格">______</span>');
+const optsHTML = (q, picked) => `<div class="opts">${q.opts.map((o, k) => {
+  const done = picked !== null, c = !done ? "" : k === q.ans ? "ok" : k === picked ? "bad" : "";
+  return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : q.word ? "" : 'aria-pressed="false"'}><span class="abc">${"ABCD"[k]}</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
+}).join("")}</div>`;
+const relHTML = ws => ws.length ? `<p class="muted gap">字表裡的相關單字，點開看解釋</p><ul class="list">${ws.map(row).join("")}</ul>` : "";
 function renderQ() {
   stopTimer();
   const { list, i, picked } = run, q = list[i], done = picked !== null;
@@ -413,14 +418,11 @@ function renderQ() {
     <div class="bar"><i style="width:${(i + (done ? 1 : 0)) / list.length * 100}%"></i></div>
     ${q.word && !done ? `<div class="timer" role="timer" aria-label="剩餘秒數"><b id="sec">${LIMIT}</b><span><i style="animation-duration:${LIMIT}s"></i></span></div>` : ""}
     <p class="stem${q.word ? " word" : ""}" lang="en">${stemHTML(q.stem)}</p>
-    <div class="opts">${q.opts.map((o, k) => {
-      const c = !done ? "" : k === q.ans ? "ok" : k === picked ? "bad" : "";
-      return `<button class="opt ${c}" data-pick="${k}" ${done ? "disabled" : q.word ? "" : 'aria-pressed="false"'}><span class="abc">${"ABCD"[k]}</span><span${q.word ? "" : ' lang="en"'}>${esc(o)}</span>${c ? `<span class="mark">${c === "ok" ? "正解" : "你的答案"}</span>` : ""}</button>`;
-    }).join("")}</div>
+    ${optsHTML(q, picked)}
     ${done ? `<div class="after"><h3 role="status" class="${picked === q.ans ? "yes" : ""}">${picked === q.ans ? "答對了" : `${picked < 0 ? "時間到" : "答錯了"}，正解是 ${"ABCD"[q.ans]}`}</h3>
       ${q.note ? `<p>${esc(q.note)}</p>` : ""}
       ${rateHTML(q)}
-      ${rel.length ? `<p class="muted gap">字表裡的相關單字，點開看解釋</p><ul class="list">${rel.map(row).join("")}</ul>` : ""}
+      ${relHTML(rel)}
       <div class="foot"><button class="btn main" id="next">${i + 1 < list.length ? "下一題" : "看結果"}</button></div></div>` : q.word ? "" : `<div class="foot"><button class="btn main" id="confirm" disabled>先選一個答案</button></div>`}</div>`;
   if (done) { const n = $("#next"); n.focus({ preventScroll: true }); }
   else { window.scrollTo(0, 0); if (q.word) startTimer(); }
@@ -437,19 +439,30 @@ function choose(k) {
 function pick(k) {
   if (!run || run.done || run.picked !== null) return;
   const q = run.list[run.i]; if (k >= q.opts.length) return;
-  run.picked = k;
+  run.picked = run.log[run.i] = k;
   report(q, k); // 要在更新錯題之前，才分得出是不是第一次作答
   if (k === q.ans) { run.right++; if (wrong.has(q.id)) redone.add(q.id); } // 答對的錯題留著，標成已答對
   else { run.miss.push(q); if (q.id) { wrong.add(q.id); redone.delete(q.id); } }
   storeWrong(); renderQ();
 }
+// 考古題做完後，列出這回的每一題；點開看選項、解說與相關單字
+function reviewHTML() {
+  const { list, log, miss } = run;
+  return `<div class="revhead"><h3 class="sub">這回的題目</h3>${miss.length && miss.length < list.length ? `<div class="seg" role="group" aria-label="顯示哪些題目"><button data-only="" aria-pressed="true">全部</button><button data-only="miss" aria-pressed="false">只看答錯</button></div>` : ""}</div>
+    <p class="muted">點題目可以看選項和解說。想留著的題目，請點星星收藏。</p>
+    <ul class="list" id="review">${list.map((q, i) => { const right = log[i] === q.ans; return `<li${right ? ' class="right"' : ""}><div class="row"><button class="open q" data-rev="${i}" aria-expanded="false"><small>${i + 1}.　${esc(q.src)}<span class="tag ${right ? "done" : "miss"}">${right ? "答對" : "答錯"}</span></small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div></li>`; }).join("")}</ul>`;
+}
+const revDetail = i => {
+  const q = run.list[i];
+  return `<div class="rev">${optsHTML(q, run.log[i])}${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}${rateHTML(q)}${relHTML(wordsIn(q))}</div>`;
+};
 function next() {
   if (++run.i < run.list.length) { run.picked = run.sel = null; return renderQ(); }
   run.done = true;
-  const ws = [...new Set(run.miss.flatMap(q => q.word ? [q.word] : wordsIn(q)))];
+  const quick = !!run.list[0].word, ws = quick ? [...new Set(run.miss.map(q => q.word))] : [];
   $("#v-quiz").innerHTML = `<div class="quiz"><div class="result"><h2>這回的結果</h2><p class="score">${run.right}<small> / ${run.list.length}</small></p>
     <div class="acts">${run.miss.length ? '<button class="btn main" data-redo>重做答錯的題目</button>' : ""}<button class="btn" data-quit>${run.back === "saved" ? "回收藏" : "回練習選單"}</button></div></div>
-    ${ws.length ? `<h3>答錯題目裡的單字</h3><ul class="list">${ws.map(row).join("")}</ul>` : ""}</div>`;
+    ${quick ? "" : reviewHTML()}${ws.length ? `<h3>答錯的單字</h3><ul class="list">${ws.map(row).join("")}</ul>` : ""}</div>`;
   window.scrollTo(0, 0);
 }
 
@@ -507,6 +520,15 @@ document.addEventListener("click", e => {
   else if (d.drop) dropWrong(d.drop);
   else if ("undo" in d) { wrong.add(undo.id); if (undo.ok) redone.add(undo.id); undo = null; storeWrong(); renderSaved(); $("#wrong-view").focus({ preventScroll: true }); }
   else if (d.one) start([qById.get(d.one)]);
+  else if (d.rev) {
+    const li = b.closest("li"), old = $(".rev", li);
+    old ? old.remove() : li.insertAdjacentHTML("beforeend", revDetail(+d.rev));
+    b.setAttribute("aria-expanded", !old);
+  }
+  else if ("only" in d) {
+    $("#review").classList.toggle("only-miss", !!d.only);
+    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  }
   else if (d.open) {
     const li = b.closest("li"), old = $(".detail", li);
     old ? old.remove() : li.insertAdjacentHTML("beforeend", detail(byWord.get(d.open)));
