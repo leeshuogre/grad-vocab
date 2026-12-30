@@ -69,8 +69,8 @@ const labels = w => {
   return [lv ? "高中 Lv. " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(isHot(w) ? ["高頻"] : [])];
 };
 const labelHTML = w => labels(w).map(t => `<span class="lv${t === "高頻" ? " hot" : ""}">${esc(t)}</span>`).join("");
-const rowBody = w => `<div class="row">
-  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${labelHTML(w)}</span></button>${speaker(w)}${star(w)}</div>`;
+const rowBody = (w, tag = "") => `<div class="row">
+  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${tag}${labelHTML(w)}</span></button>${speaker(w)}${star(w)}</div>`;
 const row = w => `<li>${rowBody(w)}</li>`;
 function detail(w) {
   const ex = w.ex.split(/\n+/).filter(s => s.trim()).map(s => {
@@ -458,12 +458,12 @@ function pick(k) {
   else { run.miss.push(q); if (q.id) { wrong.add(q.id); redone.delete(q.id); } }
   storeWrong(); renderQ();
 }
-// 考古題做完後，列出這回的每一題；點開看選項、解說與相關單字
+// 做完後列出這回的每一題：考古題點開看選項、解說與相關單字；單字快測點開看單字解釋
 function reviewHTML() {
-  const { list, log, miss } = run;
-  return `<div class="revhead"><h3 class="sub">這回的題目</h3>${miss.length && miss.length < list.length ? `<div class="seg" role="group" aria-label="顯示哪些題目"><button data-only="" aria-pressed="true">全部</button><button data-only="miss" aria-pressed="false">只看答錯</button><button data-only="right" aria-pressed="false">只看答對</button></div>` : ""}</div>
-    <p class="muted">點題目可以看選項和解說。想留著的題目，請點星星收藏。</p>
-    <ul class="list" id="review">${list.map((q, i) => { const right = log[i] === q.ans; return `<li class="${right ? "right" : "miss"}"><div class="row"><button class="open q" data-rev="${i}" aria-expanded="false"><small>${i + 1}.　${esc(q.src)}<span class="tag ${right ? "done" : "miss"}">${right ? "答對" : "答錯"}</span></small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div></li>`; }).join("")}</ul>`;
+  const { list, log, miss } = run, quick = !!list[0].word;
+  return `<div class="revhead"><h3 class="sub">${quick ? "這回的單字" : "這回的題目"}</h3>${miss.length && miss.length < list.length ? `<div class="seg" role="group" aria-label="${quick ? "顯示哪些單字" : "顯示哪些題目"}"><button data-only="" aria-pressed="true">全部</button><button data-only="miss" aria-pressed="false">只看答錯</button><button data-only="right" aria-pressed="false">只看答對</button></div>` : ""}</div>
+    <p class="muted">${quick ? "點單字可以看解釋和例句。想留著的單字，請點星星收藏。" : "點題目可以看選項和解說。想留著的題目，請點星星收藏。"}</p>
+    <ul class="list" id="review">${list.map((q, i) => { const right = log[i] === q.ans, tag = `<span class="tag ${right ? "done" : "miss"}">${right ? "答對" : "答錯"}</span>`; return `<li class="${right ? "right" : "miss"}">${quick ? rowBody(q.word, tag) : `<div class="row"><button class="open q" data-rev="${i}" aria-expanded="false"><small>${i + 1}.　${esc(q.src)}${tag}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div>`}</li>`; }).join("")}</ul>`;
 }
 const revDetail = i => {
   const q = run.list[i];
@@ -472,10 +472,9 @@ const revDetail = i => {
 function next() {
   if (++run.i < run.list.length) { run.picked = run.sel = null; return renderQ(); }
   run.done = true;
-  const quick = !!run.list[0].word, ws = quick ? [...new Set(run.miss.map(q => q.word))] : [];
   $("#v-quiz").innerHTML = `<div class="quiz"><div class="result"><h2>這回的結果</h2><p class="score">${run.right}<small> / ${run.list.length}</small></p>
     <div class="acts">${run.miss.length ? '<button class="btn main" data-redo>重做答錯的題目</button>' : ""}<button class="btn" data-quit>${run.back === "saved" ? "回收藏" : "回練習選單"}</button></div></div>
-    ${quick ? "" : reviewHTML()}${ws.length ? `<h3>答錯的單字</h3><ul class="list">${ws.map(row).join("")}</ul>` : ""}</div>`;
+    ${reviewHTML()}</div>`;
   window.scrollTo(0, 0);
 }
 
@@ -612,6 +611,28 @@ document.addEventListener("change", e => {
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
 
+// 中文照詞斷行：只在詞和詞之間、標點之後換行，避免把「字彙」拆成兩行。瀏覽器不支援分詞時維持原本的斷行
+function phrase(sel) {
+  if (!window.Intl || !Intl.Segmenter) return;
+  const seg = new Intl.Segmenter("zh-Hant", { granularity: "word" }), han = /\p{Script=Han}/u, shut = /^[，。、；：！？）」』》%]/, open = /[（「『《]$/;
+  document.querySelectorAll(sel).forEach(el => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walk.nextNode()) if (han.test(walk.currentNode.data)) nodes.push(walk.currentNode);
+    if (!nodes.length) return;
+    let last = ""; // 前一段文字，跨越粗體、連結也算
+    nodes.forEach(node => {
+      const text = node.data.replace(/([0-9A-Z]) (?=\p{Script=Han})/gu, "$1\u00a0"), box = document.createDocumentFragment(); // 「15 題」「A 卷」不拆開
+      for (const { segment: s } of seg.segment(text)) {
+        const single = s.length === 1 && han.test(s) && han.test(last.slice(-1)); // 單獨一個字跟著前面的詞
+        if (last && !shut.test(s) && !open.test(last) && !single && !/\s$/.test(last) && s.trim() && (han.test(s) || han.test(last.slice(-1)) || /^[（「『《]/.test(s))) box.append(document.createElement("wbr"));
+        box.append(s); last = s;
+      }
+      node.replaceWith(box);
+    });
+    el.normalize(); el.classList.add("ph");
+  });
+}
+phrase("h1, h2, .lead, .note, .guide p, .guide dd, .guide li, footer p");
 loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("words");
 // 同時開兩個分頁時，讀回另一個分頁剛存的收藏與錯題，避免互相蓋掉
 function sync() {

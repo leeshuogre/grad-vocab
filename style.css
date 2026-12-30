@@ -165,7 +165,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .tag.miss { background: #a8322c; }
 .open.q[aria-expanded=true] .cut { display: block; }
 .revhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; } .revhead .seg { margin: 0; }
-.revhead + .muted { margin-top: 8px; }
+.revhead + .muted { margin-top: 8px; } .lvs .tag { margin: 0; }
 .only-miss > .right, .only-right > .miss { display: none; }
 @media (max-width: 560px) { .revhead .seg { display: flex; width: 100%; } .revhead .seg button { flex: 1; min-width: 0; padding: 0 8px; } }
 .rev { margin: 6px 0 20px; } .rev .note { margin-top: 14px; } .rev .gap { margin-top: 14px; }
@@ -203,7 +203,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 /* 趨勢 */
 #v-words { scroll-margin-top: 84px; } .note { margin-top: 10px; } .note a { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .link { border: 0; padding: 0 2px; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.intro { margin: 10px 0 20px; } .nb { display: inline-block; } .trend p { text-wrap: pretty; }
+.intro { margin: 10px 0 20px; } .nb, .note a { display: inline-block; } .ph { word-break: keep-all; overflow-wrap: anywhere; }
 .trend h2 { margin-top: 60px; text-wrap: balance; } .trend h2:first-child { margin-top: 0; font-size: clamp(28px, 4vw, 40px); }
 .trend h2 span { display: inline-block; }
 .hooks, .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
@@ -247,7 +247,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .az { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 10px; }
   .open { grid-template-columns: minmax(min-content, 1fr) auto; padding-inline: 4px; gap: 0 8px; } .open > span:first-child { white-space: nowrap; }
   .level { padding-inline-start: 4px; }
-  .open .zh { grid-row: 2; } .open .lvs { grid-area: 1 / 2 / span 2; gap: 4px; }
+  .open .zh { grid-row: 2; } .open .lvs { grid-area: 1 / 2 / span 2; gap: 4px; } .lvs .tag ~ .lv { display: none; }
   .detail { padding: 16px; }
   .detail dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .detail dd { margin-bottom: 10px; }
