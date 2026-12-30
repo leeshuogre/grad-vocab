@@ -104,6 +104,7 @@ function renderList() {
   hit = inOrder(hit, "words");
   if (q) hit = hit.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或把篩選改回「全部」。";
+  $("#lv-note").hidden = !lv.includes("Lv.");
   let last = "";
   $("#list").innerHTML = hit.map(w => {
     const c = w.w[0].toUpperCase(), head = !q && !mixed.words && c !== last ? `<li class="letter" id="L-${c}">${c}</li>` : "";
