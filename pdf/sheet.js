@@ -82,7 +82,7 @@ window.makeSheet = async function ({ rows, asset, paper, title = "我的字表" 
       const stem = wrap(q.stem.replace("___", "______").split(/\*(.+?)\*/).map((t, i) => i % 2 ? { t, b: true, u: true } : { t }), qw);
       const wide = Math.max(...q.opts.map(o => width(split([{ t: o }], SIZE)))) + IN + 8, cols = wide <= qw / 4 ? 4 : wide <= qw / 2 ? 2 : 1;
       const opts = q.opts.map(o => wrap([{ t: o }], qw / cols - IN)), lines = [];
-      for (let i = 0; i < 4; i += cols) lines.push(Math.max(...opts.slice(i, i + cols).map(l => l.length)));
+      for (let i = 0; i < q.opts.length; i += cols) lines.push(Math.max(...opts.slice(i, i + cols).map(l => l.length)));
       const h = (1 + stem.length + lines.reduce((n, l) => n + l, 0)) * LINE + 4;
       if (y - h < MY) newPage();
       text(`${k + 1}.`, MX, y - 11, { b: true }); text(q.src, xq, y - 11, { size: 9, color: GREY }); y -= LINE;
