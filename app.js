@@ -38,7 +38,7 @@ const wordsIn = q => {
   // 題幹和片語選項裡的字，只算字表出處就是這份試卷的
   const paper = q.src.replace(/ 英文 (.) .*/, " $1");
   const rest = [q.stem, ...q.opts].join(" ").toLowerCase().match(/[a-z-]+/g).map(t => formOf.get(t)).filter(w => w && w.src.includes(paper));
-  return [...new Set([...all, ...rest])];
+  return [...new Set([...all, ...rest])].filter(w => w.src.length); // 預測單字不列相關考題
 };
 const examsOf = new Map();
 questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get(w.w) || []), q])));
@@ -141,7 +141,7 @@ function setLevel(b) {
   b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", on && x === b));
   $("#lv-saved").innerHTML = levelOptions(); // 單字先留在畫面上，方便改回來
 }
-const PDF_V = "b5798c3e"; // 由 stamp.sh 更新
+const PDF_V = "5e646b03"; // 由 stamp.sh 更新
 const asset = f => `pdf/${f}?v=${PDF_V}`;
 const loadScript = f => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = asset(f); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s);
