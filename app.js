@@ -96,15 +96,20 @@ function setOrder(tab, on) {
   if (tab === "saved") $('[data-mix="saved"]').focus({ preventScroll: true }); // 重畫後焦點留在原處
 }
 
+// 難度可以勾選多個：Lv. 5、Lv. 6、研所必備、冷僻字符合其中一個就列出；勾「只看高頻」時再從中留下高頻字
+const lvBoxes = () => [...document.querySelectorAll("#f-lv input")];
+const setLv = picks => lvBoxes().forEach(b => b.checked = picks.includes(b.value));
+
 function renderList() {
-  const q = $("#q").value.trim().toLowerCase(), sc = $("#f-school").value, yr = $("#f-year").value, lv = $("#f-lv").value;
+  const q = $("#q").value.trim().toLowerCase(), sc = $("#f-school").value, yr = $("#f-year").value;
+  const picks = lvBoxes().filter(b => b.checked).map(b => b.value), hot = picks.includes("高頻"), lvs = picks.filter(v => v !== "高頻");
   const rank = w => w.w === q ? 0 : w.w.startsWith(q) ? 1 : w.w.includes(q) ? 2 : 3;
-  let hit = WORDS.filter(w => (!sc || w.school.includes(sc)) && (!yr || (yr === "none" ? !w.year.length : w.year.includes(yr))) && (!lv || labels(w).some(t => t.includes(lv))) &&
+  let hit = WORDS.filter(w => (!sc || w.school.includes(sc)) && (!yr || (yr === "none" ? !w.year.length : w.year.includes(yr))) && (!hot || isHot(w)) && (!lvs.length || lvs.some(v => labels(w)[0].endsWith(v))) &&
     (!q || [w.w, w.zh, w.der].some(t => t.toLowerCase().includes(q)) || formOf.get(q) === w));
   hit = inOrder(hit, "words");
   if (q) hit = hit.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
-  $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或把篩選改回「全部」。";
-  $("#lv-note").hidden = !lv.includes("Lv.");
+  $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或減少篩選條件。";
+  $("#lv-note").hidden = !lvs.some(v => v.startsWith("Lv."));
   let last = "";
   $("#list").innerHTML = hit.map(w => {
     const c = w.w[0].toUpperCase(), head = !q && !mixed.words && c !== last ? `<li class="letter" id="L-${c}">${c}</li>` : "";
@@ -282,9 +287,10 @@ function readLink() {
   if (kind) {
     let v = ""; try { v = decodeURIComponent(id); } catch { return false; }
     const qs = questions.filter(q => q.id.startsWith(v + "-"));
-    if (kind === "paper" ? !qs.length : ![...$("#f-lv").options].some(o => o.value === v)) return false;
+    const picks = v.replace("高中 Lv.", "Lv. 5,Lv. 6").split(","); // 「高中 Lv.」是舊連結的寫法，等於兩級都勾
+    if (kind === "paper" ? !qs.length : !picks.every(p => lvBoxes().some(b => b.value === p))) return false;
     history.replaceState(null, "", location.pathname);
-    kind === "paper" ? start(qs) : browse(v);
+    kind === "paper" ? start(qs) : browse(picks);
     return true;
   }
   if (!location.hash.startsWith("#add=")) return false;
@@ -549,8 +555,8 @@ function renderHooks() {
       <div hidden><p class="zh">${esc(w.zh)}</p><p>${HOOKS[k]}</p><p>出處：${esc(w.src.join("、"))}</p><button class="btn" data-drill="${k}">做相關考古題（${n} 題）</button></div></div>`;
   }).join("");
 }
-function browse(lv) { // 帶到查單字並套用難度
-  ["#f-school", "#f-year", "#q"].forEach(s => $(s).value = ""); $("#f-lv").value = lv; renderList(); show("words");
+function browse(picks) { // 帶到查單字並勾選難度
+  ["#f-school", "#f-year", "#q"].forEach(s => $(s).value = ""); setLv(picks); renderList(); show("words");
   $("#v-words").scrollIntoView();
 }
 
@@ -652,7 +658,7 @@ document.addEventListener("click", e => {
   else if ("share" in d) sharePDF(waiting).then(() => { if (!$("#v-saved").hidden) showNotice(); });
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
   else if (d.find) {
-    ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
+    ["#f-school", "#f-year"].forEach(s => $(s).value = ""); setLv([]); $("#q").value = d.find; renderList();
     $(`#list [data-open="${CSS.escape(d.find)}"]`).click(); $("#v-words").scrollIntoView({ block: "center" });
   }
   else if (d.say) say(d.say, b);
