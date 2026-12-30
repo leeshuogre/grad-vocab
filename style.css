@@ -215,6 +215,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .hook > div { padding: 0 24px 24px; } .hook p + p { margin-top: 8px; } .hook .zh { font-size: 20px; font-weight: 700; }
 .hook .btn { margin-top: 14px; border: 0; background: #fff; color: #8a451d; font-weight: 700; }
 .trend .seg { margin-top: 0; }
+#plan { scroll-margin-top: 92px; outline: none; }
 .trend .acts .btn { display: inline-flex; align-items: center; background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none; }
 .chart { margin: 18px 0 20px; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }

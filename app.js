@@ -623,7 +623,7 @@ if ("speechSynthesis" in window) speechSynthesis.getVoices(); // 先觸發載入
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
-  if (d.tab) show(d.tab);
+  if (d.tab) { show(d.tab); if (d.to) { const h = $("#" + d.to); h.focus({ preventScroll: true }); h.scrollIntoView(); } } // data-to：切換分頁後停在指定標題
   else if (d.star) {
     saved.has(d.star) ? saved.delete(d.star) : saved.add(d.star);
     store("saved", saved); count();
