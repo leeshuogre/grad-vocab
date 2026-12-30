@@ -469,11 +469,43 @@ function next() {
   window.scrollTo(0, 0);
 }
 
+/* ---------- 趨勢 ---------- */
+// 各年度字彙大題的選項數：[Level 1–4, Level 5–6, 高中範圍外]
+const LEVEL_MIX = {
+  台大: { 115: [51, 53, 24], 114: [38, 39, 51], 113: [21, 27, 32], 112: [26, 16, 62] },
+  政大: { 115: [31, 47, 42], 114: [42, 49, 29], 113: [38, 57, 25], 112: [57, 26, 37] }
+};
+const HOOKS = { mitigate: "112–115 每年都出現，其中 4 次是正解。", unanimous: "台大 A 卷、政大 A 卷都考成正解。", ambiguous: "台大 A 卷、政大 B 卷都考成正解。" };
+function percents(ns) { // 四捨五入後仍加總為 100
+  const sum = ns.reduce((a, b) => a + b, 0), raw = ns.map(n => n / sum * 100), out = raw.map(Math.floor);
+  raw.map((r, i) => [r - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - out.reduce((a, b) => a + b, 0)).forEach(x => out[x[1]]++);
+  return out;
+}
+function renderBars(school) {
+  const names = ["Level 1–4", "Level 5、6", "高中範圍外"];
+  $("#bars").innerHTML = `<p class="yr cap"><span></span><span></span><span>6000 單內</span></p>` + Object.keys(LEVEL_MIX[school]).sort().reverse().map(y => {
+    const n = LEVEL_MIX[school][y], p = percents(n);
+    return `<div class="yr"><span>${y}</span><span class="stack">${p.map((v, i) => `<span class="${"abc"[i]}" style="flex-grow:${v}" title="${y} ${school} ${names[i]}：${n[i]} 個選項，${v}%"><span class="sr">${names[i]} </span>${v}%</span>`).join("")}</span><b><span class="sr">6000 單內 </span>${p[0] + p[1]}%</b></div>`;
+  }).join("");
+  document.querySelectorAll("[data-chart]").forEach(b => b.setAttribute("aria-pressed", b.dataset.chart === school));
+}
+function renderHooks() {
+  $("#hooks").innerHTML = Object.keys(HOOKS).map(k => {
+    const w = byWord.get(k), n = examsOf.get(k).length;
+    return `<div class="hook"><button data-hook aria-expanded="false"><strong lang="en">${k}</strong><span>點開看意思</span></button>
+      <div hidden><p class="zh">${esc(w.zh)}</p><p>${HOOKS[k]}</p><p>出處：${esc(w.src.join("、"))}</p><button class="btn" data-drill="${k}">做相關考古題（${n} 題）</button></div></div>`;
+  }).join("");
+}
+function browse(lv) { // 帶到查單字並套用難度
+  ["#f-school", "#f-year", "#q"].forEach(s => $(s).value = ""); $("#f-lv").value = lv; renderList(); show("words");
+  $("#v-words").scrollIntoView();
+}
+
 /* ---------- 導覽與事件 ---------- */
 function show(tab) {
   undo = null;
   $("#hero").hidden = tab !== "words";
-  ["words", "quiz", "saved", "guide"].forEach(t => {
+  ["words", "quiz", "saved", "trend", "guide"].forEach(t => {
     $("#v-" + t).hidden = t !== tab;
     t === tab ? $("#tab-" + t).setAttribute("aria-current", "page") : $("#tab-" + t).removeAttribute("aria-current");
   });
@@ -546,6 +578,13 @@ document.addEventListener("click", e => {
     $(`#list [data-open="${CSS.escape(d.find)}"]`).click(); $("#v-words").scrollIntoView({ block: "center" });
   }
   else if (d.say) say(d.say, b);
+  else if (d.chart) renderBars(d.chart);
+  else if ("hook" in d) {
+    const box = b.nextElementSibling; box.hidden = !box.hidden;
+    b.setAttribute("aria-expanded", !box.hidden); $("span", b).textContent = box.hidden ? "點開看意思" : "收起";
+  }
+  else if (d.lv) browse(d.lv);
+  else if (d.paper) start(questions.filter(q => q.id.startsWith(d.paper + "-")));
   else if (d.drill) start(examsOf.get(d.drill));
   else if (d.go) starters[d.go]();
   else if (d.pick) choose(+d.pick);
@@ -570,5 +609,5 @@ document.addEventListener("change", e => {
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
 
-loadStats(); count(); renderToday(); renderList(); if (!readLink()) show("words");
+loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("words");
 window.addEventListener("hashchange", readLink);

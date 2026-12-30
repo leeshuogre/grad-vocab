@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=e09fb05d">
+<link rel="stylesheet" href="style.css?v=620096dc">
 </head>
 <body>
 <header>
@@ -20,6 +20,7 @@
       <button id="tab-words" data-tab="words">查單字</button>
       <button id="tab-quiz" data-tab="quiz">練習</button>
       <button id="tab-saved" data-tab="saved">收藏 <span id="saved-n"></span></button>
+      <button id="tab-trend" data-tab="trend">趨勢</button>
       <button id="tab-guide" data-tab="guide">說明</button>
     </nav>
   </div>
@@ -40,7 +41,7 @@
     <div class="filters">
       <label>學校 <select id="f-school"><option value="">全部</option><option>台大</option><option>政大</option></select></label>
       <label>年度 <select id="f-year"><option value="">全部</option><option>115</option><option>114</option><option>113</option><option>112</option><option value="none">預測單字</option></select></label>
-      <label>難度 <select id="f-lv"><option value="">全部</option><option>高頻</option><option value="Lv. 5">高中 Lv. 5</option><option value="Lv. 6">高中 Lv. 6</option><option>研所必備</option><option value="冷僻">冷僻字</option></select></label>
+      <label>難度 <select id="f-lv"><option value="">全部</option><option>高頻</option><option value="高中 Lv.">高中 Lv. 5、6</option><option value="Lv. 5">高中 Lv. 5</option><option value="Lv. 6">高中 Lv. 6</option><option>研所必備</option><option value="冷僻">冷僻字</option></select></label>
       <label class="check"><input data-hide="words" type="checkbox" autocomplete="off"> 遮住中文</label>
       <label class="check"><input data-mix="words" type="checkbox" autocomplete="off"> 亂序</label>
       <p id="count" class="muted" role="status"></p>
@@ -50,13 +51,48 @@
   </section>
   <section id="v-quiz" hidden></section>
   <section id="v-saved" hidden></section>
-  <section id="v-guide" class="guide" hidden>
-    <h2>怎麼用這個網站備考</h2>
+  <section id="v-trend" class="guide trend" hidden>
+    <h2>這 3 個字不會，<span>先別說你準備過研究所英文</span></h2>
+    <p class="intro">115 學年度，台大和政大不約而同都把它們考成正解。先想想意思，再點開看。</p>
+    <div id="hooks" class="hooks"></div>
+    <p class="intro">這不是巧合。115 政大 A 卷的 15 題字彙題，有 <b>10 題的正解</b>在政大前三年的字彙題選項裡出現過（含不同詞形）。</p>
+    <div class="acts"><button class="btn main" data-lv="高頻">背高頻字</button></div>
+
+    <h2>每 3 個選項，<span>約有 2 個在高中 6000 單裡</span></h2>
+    <p class="intro">範圍外的字再多，高中 6000 單還是基本盤。其中 Level 5、6 在 115 兩校都約佔 4 成，最值得先補。</p>
+    <div class="seg" role="group" aria-label="選擇學校"><button data-chart="台大" aria-pressed="true">台大</button><button data-chart="政大" aria-pressed="false">政大</button></div>
+    <figure class="chart">
+      <ul class="key"><li><i class="a"></i>Level 1–4</li><li><i class="b"></i>Level 5、6</li><li><i class="c"></i>高中範圍外</li></ul>
+      <div id="bars"></div>
+      <figcaption class="muted">統計範圍是各年度 A、B 卷的字彙大題，每個選項計一次。112–115 合計 920 個選項。</figcaption>
+    </figure>
+    <div class="acts"><button class="btn main" data-lv="高中 Lv.">背高中 Lv. 5、6</button></div>
+
+    <h2>115 台大 A 卷：<span>字沒變難，題目變長了</span></h2>
+    <div class="facts">
+      <div><p class="big">96<small>%</small></p><p>台大 A 卷字彙題的選項，幾乎都在高中 6000 單內。</p></div>
+      <div><p class="big">38<small>字</small></p><p>台大 A 卷字彙題的平均題長。114 只有約 14 字，115 其他試卷約 15–16 字。</p></div>
+      <div><p class="big">0<small>題</small></p><p>台大 A 卷獨立的文法大題不見了，改考填空和語境分析。</p></div>
+    </div>
+    <p class="intro">單字要熟到一眼就懂，才有時間讀完長題目。只背中文不夠，要放進句子裡練。</p>
+    <div class="acts"><button class="btn main" data-paper="ntu-115-a">做 115 台大 A 考古題</button></div>
+
+    <h2>考政大，<span>高中範圍外的字也要顧</span></h2>
+    <p class="intro">115 政大有 35% 的選項超出高中範圍，是四年來最高，而且主要來自 A 卷：<b>A 卷約 57%，B 卷只有約 13%</b>。考 A 卷的人，背完 6000 單後記得接著背「研所必備」。</p>
+    <div class="acts"><button class="btn main" data-lv="研所必備">背研所必備</button></div>
+
+    <h2>照這個順序準備</h2>
     <ol class="steps">
-      <li><h3>先熟記高中 6000 單</h3><p>台大、政大的單字題，約有 6 成以上的選項在這個範圍內。大考中心把 108 課綱的單字分成 6 個 Level，每個約 1000 字。</p><p><a href="https://www.ceec.edu.tw/files/file_pool/1/0k213571061045122620/%E9%AB%98%E4%B8%AD%E8%8B%B1%E6%96%87%E5%8F%83%E8%80%83%E8%A9%9E%E5%BD%99%E8%A1%A8%28111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%29.pdf" target="_blank" rel="noopener">打開大考中心詞彙表（PDF）</a></p></li>
-      <li><h3>多看 Level 5、6</h3><p>這兩級的詞彙尤其需要多看。在「查單字」把難度選成高中 Lv. 5 或 Lv. 6（Lv. 即 Level），就能看到本站收錄的字。</p></li>
-      <li><h3>再背 6000 單以外的字</h3><p>最後用本站的「研所必備」單字，補上高中範圍外的部分，並用考古題確認自己真的會用。</p></li>
+      <li><h3>熟背高中 6000 單</h3><p>Level 4 以前多半學過，先補 Level 5、6。</p><p><a href="https://www.ceec.edu.tw/files/file_pool/1/0k213571061045122620/%E9%AB%98%E4%B8%AD%E8%8B%B1%E6%96%87%E5%8F%83%E8%80%83%E8%A9%9E%E5%BD%99%E8%A1%A8%28111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%29.pdf" target="_blank" rel="noopener">打開大考中心詞彙表（PDF）</a></p></li>
+      <li><h3>背高頻字</h3><p>考過 2 年以上的字，再出現的機會值得留意。</p></li>
+      <li><h3>背研所必備</h3><p>補上高中範圍外的字，考台大和政大 A 卷尤其需要。</p></li>
+      <li><h3>用考古題驗收</h3><p>在題目裡認得出來、選得對，才算真的會。</p></li>
     </ol>
+    <p class="muted">以上是 112–115 四個學年度的觀察，不代表之後一定這樣考。</p>
+  </section>
+  <section id="v-guide" class="guide" hidden>
+    <h2>標籤與操作說明</h2>
+    <p class="intro">想知道該先背什麼？<button class="link" data-tab="trend">看趨勢與準備順序</button></p>
     <div class="cols">
       <div>
         <h3>標籤代表什麼</h3>
@@ -104,6 +140,6 @@
 </footer>
 <script src="words.js?v=83e37803"></script>
 <script src="questions.js?v=02947fcc"></script>
-<script src="app.js?v=e4bcfbb8"></script>
+<script src="app.js?v=f239bc14"></script>
 </body>
 </html>

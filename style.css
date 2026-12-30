@@ -10,7 +10,7 @@
   --muted: light-dark(#6b6159, #b9b5ab);
   --accent: light-dark(#a5592b, #e5a87f);
   --on-accent: light-dark(#ffffff, #2a1a10);
-  --sage: #687060; --clay: #a5592b; --brown: #4a352b; --cream: #f6f4ee;
+  --sage: #687060; --lv-a: light-dark(#cfd4c6, #4d5546); --lv-b: #a5592b; --lv-c: light-dark(#4a352b, #efe3d6); --clay: #a5592b; --brown: #4a352b; --cream: #f6f4ee;
   --ok: light-dark(#2f6b45, #8fd0a6); --ok-bg: light-dark(#e9f3ec, #24372b);
   --bad: light-dark(#a8322c, #f0a09a); --bad-bg: light-dark(#fbecea, #402522);
 }
@@ -200,8 +200,33 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .about p + p { margin-top: 10px; }
 .about img { flex: none; border-radius: 50%; }
 
+/* 趨勢 */
+.link { border: 0; padding: 0 2px; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.intro { max-width: 46em; margin: 10px 0 20px; }
+.trend h2 { margin-top: 60px; text-wrap: balance; } .trend h2:first-child { margin-top: 0; font-size: clamp(28px, 4vw, 40px); }
+.trend h2 span { display: inline-block; }
+.hooks, .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.trend h2 + .facts { margin-top: 20px; } .facts + .intro, .hooks + .intro { margin-top: 24px; }
+.hook { border-radius: 24px; background: var(--clay); color: #fff; }
+.hook > button { display: block; width: 100%; padding: 24px; border: 0; border-radius: 24px; background: none; color: inherit; text-align: start; }
+.hook strong { display: block; font-size: 30px; font-weight: 900; line-height: 1.2; } .hook > button span { font-size: 14px; }
+.hook > div { padding: 0 24px 24px; } .hook p + p { margin-top: 8px; } .hook .zh { font-size: 20px; font-weight: 700; }
+.hook .btn { margin-top: 14px; border: 0; background: #fff; color: #8a451d; font-weight: 700; }
+.trend .seg { margin-top: 0; }
+.chart { margin: 18px 0 20px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }
+.key li { display: flex; align-items: center; gap: 6px; } .key i { width: 14px; height: 14px; border-radius: 4px; }
+.yr { display: grid; grid-template-columns: 34px minmax(0, 1fr) 72px; align-items: center; gap: 10px; margin-bottom: 10px; } .yr b { font-size: 20px; }
+.yr.cap { margin-bottom: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.stack { display: flex; gap: 2px; height: 40px; border-radius: 4px; overflow: hidden; }
+.stack > span { flex-basis: 0; display: grid; place-items: center; font-size: 15px; font-weight: 700; }
+.chart .a { background: var(--lv-a); color: var(--ink); } .chart .b { background: var(--lv-b); color: #fff; } .chart .c { background: var(--lv-c); color: var(--bg); }
+.facts > div { padding: 24px; border-radius: 24px; background: var(--soft); height: 100%; }
+.facts .big { font-size: 52px; font-weight: 900; line-height: 1; margin-bottom: 10px; } .facts small { font-size: 18px; margin-inline-start: 4px; }
+.trend .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+
 @media (max-width: 760px) {
-  .hero-in, .menu, .steps, .cols { grid-template-columns: minmax(0, 1fr); }
+  .hero-in, .menu, .steps, .cols, .hooks, .facts { grid-template-columns: minmax(0, 1fr); }
   .hero-in { gap: 18px; padding-block: 16px 26px; }
   .lead { margin: 6px 0 16px; font-size: 16px; }
   .today { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 14px 18px; border-radius: 20px; }
@@ -228,7 +253,11 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .stem { padding: 18px; font-size: 18px; }
   .stem.word { font-size: 32px; padding-block: 32px; }
 }
-@media (max-width: 460px) { .brand span { display: none; } }
+@media (max-width: 980px) { .trend .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .trend .steps { grid-template-columns: minmax(0, 1fr); } .trend h2 { margin-top: 44px; font-size: 25px; } }
+@media (max-width: 520px) { .brand span { display: none; } }
+@media (max-width: 400px) { nav button { padding: 0 7px; font-size: 15px; } .yr { grid-template-columns: 28px minmax(0, 1fr) 62px; gap: 6px; } .yr b { font-size: 18px; } .stack > span { font-size: 12px; } }
+@media (max-width: 345px) { #saved-n { display: none; } nav button { padding: 0 6px; } }
 
 /* 發布在 claude.ai 時，跟隨檢視者選的深淺色 */
 :root[data-theme="light"] { color-scheme: light; }
