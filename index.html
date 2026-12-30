@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=82cb59a3">
+<link rel="stylesheet" href="style.css?v=6458c1bc">
 </head>
 <body>
 <header>
@@ -41,17 +41,10 @@
     <div class="filters">
       <label>學校 <select id="f-school"><option value="">全部</option><option>台大</option><option>政大</option></select></label>
       <label>年度 <select id="f-year"><option value="">全部</option><option>115</option><option>114</option><option>113</option><option>112</option><option value="none">預測單字</option></select></label>
+      <div class="lvpick"><span>難度</span><details id="f-lv"><summary aria-label="難度：全部">全部</summary><div role="group" aria-label="難度，可以勾選多個"><label class="check"><input type="checkbox" value="高頻" autocomplete="off"> 高頻</label><label class="check"><input type="checkbox" value="Lv. 5" autocomplete="off"> 高中 Lv. 5</label><label class="check"><input type="checkbox" value="Lv. 6" autocomplete="off"> 高中 Lv. 6</label><label class="check"><input type="checkbox" value="研所必備" autocomplete="off"> 研所必備</label><label class="check"><input type="checkbox" value="冷僻字" autocomplete="off"> 冷僻字</label></div></details></div>
       <label class="check"><input data-hide="words" type="checkbox" autocomplete="off"> 遮住中文</label>
       <label class="check"><input data-mix="words" type="checkbox" autocomplete="off"> 亂序</label>
       <p id="count" class="muted" role="status"></p>
-      <div id="f-lv" class="lvpick" role="group" aria-label="難度，可以勾選多個">
-        <span>難度</span>
-        <label class="check"><input type="checkbox" value="高頻" autocomplete="off"> 高頻</label>
-        <label class="check"><input type="checkbox" value="Lv. 5" autocomplete="off"> 高中 Lv. 5</label>
-        <label class="check"><input type="checkbox" value="Lv. 6" autocomplete="off"> 高中 Lv. 6</label>
-        <label class="check"><input type="checkbox" value="研所必備" autocomplete="off"> 研所必備</label>
-        <label class="check"><input type="checkbox" value="冷僻字" autocomplete="off"> 冷僻字</label>
-      </div>
     </div>
     <p id="lv-note" class="muted note" hidden>本站只收錄部分 Level 5、6 單字，完整字表請看<a href="https://www.ceec.edu.tw/files/file_pool/1/0k213571061045122620/%E9%AB%98%E4%B8%AD%E8%8B%B1%E6%96%87%E5%8F%83%E8%80%83%E8%A9%9E%E5%BD%99%E8%A1%A8%28111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%29.pdf" target="_blank" rel="noopener">大考中心詞彙表（PDF）</a>。</p>
     <div id="az" class="az" role="group" aria-label="依字母跳轉"></div>
@@ -149,6 +142,6 @@
 </footer>
 <script src="words.js?v=83e37803"></script>
 <script src="questions.js?v=02947fcc"></script>
-<script src="app.js?v=9f0bbc2c"></script>
+<script src="app.js?v=3f06cb9e"></script>
 </body>
 </html>

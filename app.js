@@ -109,6 +109,7 @@ function renderList() {
   hit = inOrder(hit, "words");
   if (q) hit = hit.map((w, i) => [w, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   $("#count").textContent = hit.length ? `${hit.length} 個單字` : "找不到符合的單字，換個關鍵字或減少篩選條件。";
+  const sum = $("#f-lv summary"); sum.textContent = picks.join("、") || "全部"; sum.setAttribute("aria-label", "難度：" + sum.textContent);
   $("#lv-note").hidden = !lvs.some(v => v.startsWith("Lv."));
   let last = "";
   $("#list").innerHTML = hit.map(w => {
@@ -682,6 +683,9 @@ document.addEventListener("keydown", e => {
 });
 $("#q").addEventListener("input", renderList);
 ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).addEventListener("change", renderList));
+// 難度選單：點到外面、按 Esc 或移到下一個欄位就收起
+["click", "focusin"].forEach(t => document.addEventListener(t, e => { if (!$("#f-lv").contains(e.target)) $("#f-lv").open = false; }));
+$("#f-lv").addEventListener("keydown", e => { if (e.key === "Escape") { $("#f-lv").open = false; $("#f-lv summary").focus(); } });
 document.addEventListener("change", e => {
   const { hide, mix } = e.target.dataset, on = e.target.checked;
   if (e.target.id === "pdf-file") { if (e.target.files[0]) receivePdf(e.target.files[0]); }
