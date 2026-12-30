@@ -258,8 +258,9 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 @media (max-width: 980px) { .trend .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .trend .steps { grid-template-columns: minmax(0, 1fr); } .trend h2 { margin-top: 44px; font-size: 25px; } }
 @media (max-width: 520px) { .brand span { display: none; } }
-@media (max-width: 400px) { nav button { padding: 0 7px; font-size: 15px; } .yr { grid-template-columns: 31px minmax(0, 1fr) 62px; gap: 6px; } .yr b { font-size: 18px; } .stack > span { font-size: 12px; } }
-@media (max-width: 345px) { #saved-n { display: none; } nav button { padding: 0 6px; } }
+@media (max-width: 400px) { nav button { padding: 0 6px; font-size: 15px; } .head { gap: 4px; } .yr { grid-template-columns: 31px minmax(0, 1fr) 62px; gap: 6px; } .yr b { font-size: 18px; } .stack > span { font-size: 12px; } }
+@media (max-width: 370px) { #saved-n { display: none; } }
+@media (max-width: 345px) { nav button { padding: 0 5px; font-size: 14px; } }
 
 /* 發布在 claude.ai 時，跟隨檢視者選的深淺色 */
 :root[data-theme="light"] { color-scheme: light; }
