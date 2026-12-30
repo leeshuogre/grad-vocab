@@ -470,22 +470,17 @@ function next() {
 }
 
 /* ---------- 趨勢 ---------- */
-// 各年度字彙大題的選項數：[Level 1–4, Level 5–6, 高中範圍外]
+// 各年度百分比 [Level 1–4, Level 5–6, 高中範圍外]，取自 Grad Vocab.xlsx「圖表」C2:E9
 const LEVEL_MIX = {
-  台大: { 115: [51, 53, 24], 114: [38, 39, 51], 113: [21, 27, 32], 112: [26, 16, 62] },
-  政大: { 115: [31, 47, 42], 114: [42, 49, 29], 113: [38, 57, 25], 112: [57, 26, 37] }
+  台大: { 115: [37, 40, 23], 114: [30, 30, 40], 113: [26, 34, 40], 112: [25, 15, 60] },
+  政大: { 115: [26, 39, 35], 114: [35, 41, 24], 113: [31, 48, 21], 112: [47, 22, 31] }
 };
 const HOOKS = { mitigate: "112–115 每年都出現，其中 4 次是正解。", unanimous: "台大 A 卷、政大 A 卷都考成正解。", ambiguous: "台大 A 卷、政大 B 卷都考成正解。" };
-function percents(ns) { // 四捨五入後仍加總為 100
-  const sum = ns.reduce((a, b) => a + b, 0), raw = ns.map(n => n / sum * 100), out = raw.map(Math.floor);
-  raw.map((r, i) => [r - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - out.reduce((a, b) => a + b, 0)).forEach(x => out[x[1]]++);
-  return out;
-}
 function renderBars(school) {
   const names = ["Level 1–4", "Level 5、6", "高中範圍外"];
   $("#bars").innerHTML = `<p class="yr cap"><span></span><span></span><span>6000 單內</span></p>` + Object.keys(LEVEL_MIX[school]).sort().reverse().map(y => {
-    const n = LEVEL_MIX[school][y], p = percents(n);
-    return `<div class="yr"><span>${y}</span><span class="stack">${p.map((v, i) => `<span class="${"abc"[i]}" style="flex-grow:${v}" title="${y} ${school} ${names[i]}：${n[i]} 個選項，${v}%"><span class="sr">${names[i]} </span>${v}%</span>`).join("")}</span><b><span class="sr">6000 單內 </span>${p[0] + p[1]}%</b></div>`;
+    const p = LEVEL_MIX[school][y];
+    return `<div class="yr"><span>${y}</span><span class="stack">${p.map((v, i) => `<span class="${"abc"[i]}" style="flex-grow:${v}" title="${y} ${school} ${names[i]}：${v}%"><span class="sr">${names[i]} </span>${v}%</span>`).join("")}</span><b><span class="sr">6000 單內 </span>${p[0] + p[1]}%</b></div>`;
   }).join("");
   document.querySelectorAll("[data-chart]").forEach(b => b.setAttribute("aria-pressed", b.dataset.chart === school));
 }
