@@ -524,19 +524,27 @@ const voicesReady = () => new Promise(done => {
   if (S.getVoices().length) return done();
   S.addEventListener("voiceschanged", done, { once: true }); setTimeout(done, 1500);
 });
+// iPhone、iPad 要在點擊當下播放，不能等；語音交給系統挑，清單裡可能有還沒下載、放不出聲音的
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 async function say(t, btn) {
   const box = btn.closest("li"), old = $(".novoice", box); if (old) old.remove();
   const fail = () => { if (!$(".novoice", box)) $(".row", box).insertAdjacentHTML("afterend", '<p class="novoice" role="status">這個瀏覽器無法播放發音，請改用 Chrome、Edge 或 Safari 開啟。</p>'); };
   if (!("speechSynthesis" in window)) return fail();
-  if (!speechSynthesis.getVoices().length) await voicesReady(); // 有清單就不等，iOS 需要在點擊當下播放
+  if (!IOS && !speechSynthesis.getVoices().length) await voicesReady();
   const S = speechSynthesis, en = S.getVoices().filter(v => /^en\b/i.test(v.lang));
   const u = utter = new SpeechSynthesisUtterance(t);
-  u.voice = en.find(v => /US/i.test(v.lang) && v.localService) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
+  if (!IOS) u.voice = en.find(v => /US/i.test(v.lang) && v.localService) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
   u.lang = u.voice ? u.voice.lang : "en-US"; u.rate = .9;
   let started = false; // 無法播放的瀏覽器會直接結束，不會觸發 start
   u.onstart = () => { started = true; btn.classList.add("on"); const m = $(".novoice", box); if (m) m.remove(); };
   u.onend = u.onerror = () => { btn.classList.remove("on"); if (!started && utter === u) fail(); };
   setTimeout(() => { if (!started && utter === u) fail(); }, 4000);
+  if (IOS) {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* 舊版沒有 */ }
+    if (S.speaking || S.pending) S.cancel();
+    S.resume(); // 切到別的 App 再回來，可能停在暫停狀態
+    return S.speak(u);
+  }
   // cancel 後立刻 speak，Chrome 可能不出聲，所以稍等一下
   if (S.speaking || S.pending) { S.cancel(); setTimeout(() => S.speak(u), 80); } else S.speak(u);
 }
