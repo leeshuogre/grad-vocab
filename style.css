@@ -209,7 +209,6 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 
 /* 趨勢 */
 #v-words { scroll-margin-top: 84px; } .note { margin-top: 10px; } .note a { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
-.link { border: 0; padding: 0 2px; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .intro { margin: 10px 0 20px; } .nb, .note a { display: inline-block; } .ph { word-break: keep-all; overflow-wrap: anywhere; }
 .trend h2 { margin-top: 60px; text-wrap: balance; } .trend h2:first-child { margin-top: 0; font-size: clamp(28px, 4vw, 40px); }
 .trend h2 span { display: inline-block; }
@@ -221,7 +220,6 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .hook > div { padding: 0 24px 24px; } .hook p + p { margin-top: 8px; } .hook .zh { font-size: 20px; font-weight: 700; }
 .hook .btn { margin-top: 14px; border: 0; background: #fff; color: #8a451d; font-weight: 700; }
 .trend .seg { margin-top: 0; }
-#plan { scroll-margin-top: 92px; outline: none; }
 .trend .acts .btn { display: inline-flex; align-items: center; background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none; }
 .chart { margin: 18px 0 20px; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }
@@ -233,7 +231,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .chart .a { background: var(--lv-a); color: var(--ink); } .chart .b { background: var(--lv-b); color: #fff; } .chart .c { background: var(--lv-c); color: var(--bg); }
 .facts > div { padding: 24px; border-radius: 24px; background: var(--soft); height: 100%; }
 .facts .big { font-size: 52px; font-weight: 900; line-height: 1; margin-bottom: 10px; } .facts small { font-size: 18px; margin-inline-start: 4px; }
-.trend .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+.steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } .trend .steps { margin-bottom: 20px; } .next { margin-bottom: 20px; }
 
 @media (max-width: 760px) {
   .hero-in, .menu, .steps, .cols, .hooks, .facts { grid-template-columns: minmax(0, 1fr); }
@@ -263,8 +261,15 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .stem { padding: 18px; font-size: 18px; }
   .stem.word { font-size: 32px; padding-block: 32px; }
 }
-@media (max-width: 980px) { .trend .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .trend .steps { grid-template-columns: minmax(0, 1fr); } .trend h2 { margin-top: 44px; font-size: 25px; } }
+@media (max-width: 980px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .steps { grid-template-columns: minmax(0, 1fr); } .trend h2 { margin-top: 44px; font-size: 25px; }
+  /* 說明頁的步驟用較矮的卡片：數字在左、文字在右 */
+  #guide-steps { gap: 10px; margin-block: 16px 36px; }
+  #guide-steps li { position: relative; padding: 14px 18px 14px 62px; border-radius: 18px; }
+  #guide-steps li::before { position: absolute; inset-inline-start: 20px; top: 16px; margin: 0; font-size: 36px; }
+  #guide-steps h3 { font-size: 18px; margin-bottom: 2px; } #guide-steps p + p { margin-top: 4px; }
+}
 @media (max-width: 520px) { .brand span { display: none; } }
 @media (max-width: 400px) { nav button { padding: 0 6px; font-size: 15px; } .head { gap: 4px; } .yr { grid-template-columns: 31px minmax(0, 1fr) 62px; gap: 6px; } .yr b { font-size: 18px; } .stack > span { font-size: 12px; } }
 @media (max-width: 370px) { .row > .tag ~ .open b { font-size: 17px; } #saved-n { display: none; } }

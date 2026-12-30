@@ -624,7 +624,7 @@ if ("speechSynthesis" in window) speechSynthesis.getVoices(); // 先觸發載入
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
-  if (d.tab) { show(d.tab); if (d.to) { const h = $("#" + d.to); h.focus({ preventScroll: true }); h.scrollIntoView(); } } // data-to：切換分頁後停在指定標題
+  if (d.tab) show(d.tab);
   else if (d.star) {
     saved.has(d.star) ? saved.delete(d.star) : saved.add(d.star);
     store("saved", saved); count();
@@ -716,6 +716,7 @@ function phrase(sel) {
     el.normalize(); el.classList.add("ph");
   });
 }
+$("#guide-steps").innerHTML = $("#v-trend .steps").innerHTML; // 說明頁的準備步驟和趨勢頁共用同一份文字
 phrase("h1, h2, .lead, .note, .guide p, .guide dd, .guide li, footer p");
 loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("words");
 // 同時開兩個分頁時，讀回另一個分頁剛存的收藏與錯題，避免互相蓋掉
