@@ -15,13 +15,14 @@ const questions = EXAMS.flatMap(e => e.items.map(([no, stem, opts, ans, note]) =
   ({ id: `${e.id}-${no}`, src: `${e.year} ${e.school} ${e.paper} 第 ${no} 題`, exam: e.id, stem, opts, ans: "ABCD".indexOf(ans), note })));
 const qById = new Map(questions.map(q => [q.id, q]));
 
+const IRREG = { overdraw: ["overdrew", "overdrawn"], mimic: ["mimicked", "mimicking"] };
 // 列出一個字的常見變化形，讓 concealed、reconciled 也能連回原形
 function forms(w) {
   const out = [w, w + "s", w + "es", w + "ed", w + "d", w + "ing", w + "ly"];
   if (w.endsWith("e")) out.push(w.slice(0, -1) + "ing", w.slice(0, -1) + "y");
   if (w.endsWith("y")) out.push(w.slice(0, -1) + "ies", w.slice(0, -1) + "ied", w.slice(0, -1) + "ily");
   out.push(w + w.slice(-1) + "ed", w + w.slice(-1) + "ing");
-  return out;
+  return [...out, ...(IRREG[w] || [])];
 }
 const formOf = new Map();
 WORDS.forEach(w => (w.der.match(/[a-z-]+(?= \()/g) || []).forEach(d => forms(d).forEach(f => formOf.has(f) || formOf.set(f, w))));
@@ -43,11 +44,10 @@ const examsOf = new Map();
 questions.forEach(q => wordsIn(q).forEach(w => examsOf.set(w.w, [...(examsOf.get(w.w) || []), q])));
 
 // 例句中標出目標單字（含變化形，找不到時才標衍生字）；資料裡用 _ 包住的是搭配用法，整段粗體加底線，其中目標字再加斜體
-const IRREG = { overdraw: ["overdrew", "overdrawn"] };
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function mark(w, text) {
   const der = (w.der.match(/[a-z-]+(?= \()/g) || []).flatMap(forms), plain = text.replace(/_/g, "");
-  const re = [[...forms(w.w), ...(IRREG[w.w] || [])], der].filter(l => l.length)
+  const re = [forms(w.w), der].filter(l => l.length)
     .map(l => new RegExp(`(?<![A-Za-z])(${[...l].sort((a, b) => b.length - a.length).map(reEsc).join("|")})(?![A-Za-z])`, "gi"))
     .find(r => plain.search(r) >= 0);
   const target = (s, wrap) => re ? s.split(re).map((p, i) => i % 2 ? wrap(esc(p)) : esc(p)).join("") : esc(s);
@@ -141,7 +141,7 @@ function setLevel(b) {
   b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", on && x === b));
   $("#lv-saved").innerHTML = levelOptions(); // 單字先留在畫面上，方便改回來
 }
-const PDF_V = "bd37ba7f"; // 由 stamp.sh 更新
+const PDF_V = "f9070298"; // 由 stamp.sh 更新
 const asset = f => `pdf/${f}?v=${PDF_V}`;
 const loadScript = f => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = asset(f); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s);
