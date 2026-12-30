@@ -566,6 +566,23 @@ function show(tab) {
   if (tab === "quiz" && !run) renderMenu();
   window.scrollTo(0, 0);
 }
+const AUDIO_V = "1b6ac81e"; // 由 stamp.sh 更新
+let clip = null, clipBtn = null; // 全站共用一個播放器，點下一個字就換掉前一個
+// 發音優先播 audio 資料夾的音檔；音檔載入失敗時，才改用裝置內建的語音
+function say(t, btn) {
+  if (!clip) {
+    clip = new Audio();
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* 舊版沒有 */ }
+    clip.addEventListener("ended", () => clipBtn.classList.remove("on"));
+  }
+  if (clipBtn) clipBtn.classList.remove("on");
+  clipBtn = btn; btn.classList.add("on");
+  clip.src = `audio/${encodeURIComponent(t)}.mp3?v=${AUDIO_V}`;
+  clip.play().catch(e => {
+    if (clipBtn !== btn || e.name === "AbortError") return; // 已經換播別的字
+    btn.classList.remove("on"); speak(t, btn);
+  });
+}
 let utter = null; // 保留參照，避免 Chrome 播到一半被回收
 // 語音清單是非同步載入，剛開頁面時可能還是空的，最多等 1.5 秒
 const voicesReady = () => new Promise(done => {
@@ -575,7 +592,7 @@ const voicesReady = () => new Promise(done => {
 });
 // iPhone、iPad 要在點擊當下播放，不能等；語音交給系統挑，清單裡可能有還沒下載、放不出聲音的
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-async function say(t, btn) {
+async function speak(t, btn) {
   const box = btn.closest("li"), old = $(".novoice", box); if (old) old.remove();
   const fail = () => { if (!$(".novoice", box)) $(".row", box).insertAdjacentHTML("afterend", '<p class="novoice" role="status">這個瀏覽器無法播放發音，請改用 Chrome、Edge 或 Safari 開啟。</p>'); };
   if (!("speechSynthesis" in window)) return fail();
@@ -589,7 +606,6 @@ async function say(t, btn) {
   u.onend = u.onerror = () => { btn.classList.remove("on"); if (!started && utter === u) fail(); };
   setTimeout(() => { if (!started && utter === u) fail(); }, 4000);
   if (IOS) {
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* 舊版沒有 */ }
     if (S.speaking || S.pending) S.cancel();
     S.resume(); // 切到別的 App 再回來，可能停在暫停狀態
     return S.speak(u);

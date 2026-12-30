@@ -41,3 +41,7 @@
 ## 更新網站
 
 改完 `style.css`、`words.js`、`questions.js` 或 `app.js`，commit 前先執行 `sh stamp.sh`，更新 `index.html` 裡的版本號，避免瀏覽器混用新舊檔案。
+
+## 單字音檔
+
+`audio/` 裡每個單字一個 mp3，用 [Piper](https://github.com/rhasspy/piper)（MIT）和公眾領域的語音 `en_US-kristin-medium` 合成；spur 用的是同為公眾領域的 `en_US-ljspeech-high`。新增單字後要補同名音檔，執行 `stamp.sh` 時會列出缺的字；缺音檔的字會改用裝置內建語音。
