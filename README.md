@@ -17,7 +17,7 @@
 
 ## 待辦
 
-- 考古題答案與解題線索為擬答，原卷未附答案，需審定
+- 考古題原卷未附答案，本站答案與解題線索僅供參考
 - 出處（`src`，如「115 台大 A」）由試題選項與「115 台政字彙整理」比對而來，Notion 沒有這個欄位。沒有標年度的字在年度選單歸為「預測單字」，解說裡不顯示出處
 - 預測單字不能有相關試題（含克漏字選項與衍生字）。analogy（114 台大 B）、contention（114 台大 B）、viable（112 台大 B）因此改標年度，approbation 補上 115 台大 B 的 approved，simplistic、negligible、prescriptive、celebrate 也依考過的衍生字補上出處，Notion 同步
 - inhibit 已刪除：110–115 台大、政大考卷都找不到，疑為 114 台大 A 第 2 題 interpret 之誤，Notion 也已刪除

@@ -98,7 +98,7 @@ window.makeSheet = async function ({ rows, asset, paper, title = "我的字表" 
     });
     newPage(); // 答案另起一頁，可以和題目分開
     text("答案與解說", MX, y - 15, { b: true, size: 16 }); y -= 18;
-    text("考古題原卷未附答案，本站答案為擬答，尚未審定。", MX, y - 20, { color: GREY }); y -= LINE; credit(GREY); y -= 32; rule();
+    text("考古題原卷未附答案，本站答案僅供參考。", MX, y - 20, { color: GREY }); y -= LINE; credit(GREY); y -= 32; rule();
     rows.forEach((q, k) => {
       const note = wrap([{ t: q.note || "" }], qw - IN), h = Math.max(1, note.length) * LINE + PAD * 2;
       if (y - h < MY) { newPage(); rule(); }
