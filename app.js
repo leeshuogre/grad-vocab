@@ -349,7 +349,7 @@ function qBlock(kind, title, none) {
   const qs = qList(kind), wait = making ? " disabled" : "";
   if (kind === "wrong" && wrong.size && !qs.length) none = wrongView ? "還沒有已答對的錯題。重做答對後，就會出現在這裡。" : "錯題都答對過了。範圍選「已答對」，可以再練一次。";
   return `<div class="block"><h3 class="sub">${title}</h3>${kind === "wrong" ? wrongTools() : ""}${qs.length ? `<p class="muted">${kind === "wrong" ? "答對後會標上「已答對」，確定會了再自己移除。重做和下載只會用到上方選的範圍。" : `共 ${qs.length} 題，點題目可以單獨作答。`}</p>
-    <div class="acts"><button class="btn main" data-go="${kind === "wrong" ? "wrong" : "saved-qs"}">${kind === "wrong" ? "重做錯題" : "練習收藏的題目"}</button><button class="btn" data-pdf="${kind}"${wait}>${making === kind ? "PDF 產生中…" : "下載題目卷 PDF"}</button></div>
+    <div class="acts"><button class="btn" data-go="${kind === "wrong" ? "wrong" : "saved-qs"}">${kind === "wrong" ? "重做錯題" : "練習收藏的題目"}</button><button class="btn" data-pdf="${kind}"${wait}>${making === kind ? "PDF 產生中…" : "下載題目卷 PDF"}</button></div>
     <ul class="list">${qs.map(q => qRow(q, kind)).join("")}</ul>` : `<div class="empty"><p>${none}</p></div>`}</div>`;
 }
 function renderSaved() {
@@ -360,7 +360,7 @@ function renderSaved() {
     <div class="seg" role="group" aria-label="收藏的內容">${[["words", "單字"], ["qs", "題目"]].map(([k, t]) => `<button data-seg="${k}" aria-pressed="${savedTab === k}">${t}</button>`).join("")}</div>
     ${importHTML()}
     ${savedTab === "qs" ? `<div class="acts"><button class="btn" data-import="open">匯入題目卷</button></div>
-      ${qBlock("saved", "收藏的題目", "還沒有收藏題目。做考古題時點右上角的星星，就會加進來。")}${qBlock("wrong", "錯題", "目前沒有錯題。")}` : `<div class="block">${any ? `<div class="acts"><button class="btn main" data-go="vocab-saved"${off}>用收藏的字練習</button><button class="btn" data-pdf="words"${making ? " disabled" : off}>${making === "words" ? "PDF 產生中…" : "下載字表 PDF"}</button><button class="btn" data-import="open">匯入字表</button></div>
+      ${qBlock("saved", "收藏的題目", "還沒有收藏題目。做考古題時點右上角的星星，就會加進來。")}${qBlock("wrong", "錯題", "目前沒有錯題。")}` : `<div class="block">${any ? `<div class="acts"><button class="btn" data-go="vocab-saved"${off}>用收藏的字練習</button><button class="btn" data-pdf="words"${making ? " disabled" : off}>${making === "words" ? "PDF 產生中…" : "下載字表 PDF"}</button><button class="btn" data-import="open">匯入字表</button></div>
       <div class="filters"><label>熟悉度 <select id="lv-saved" autocomplete="off">${levelOptions()}</select></label>
       <label class="check"><input data-hide="saved" type="checkbox" autocomplete="off"${hideSaved ? " checked" : ""}> 遮住中文</label>
       <label class="check"><input data-mix="saved" type="checkbox" autocomplete="off"${mixed.saved ? " checked" : ""}> 亂序</label></div>
