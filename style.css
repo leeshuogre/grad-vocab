@@ -201,7 +201,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .about img { flex: none; border-radius: 50%; }
 
 /* 趨勢 */
-.note { margin-top: 10px; } .note a { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
+#v-words { scroll-margin-top: 84px; } .note { margin-top: 10px; } .note a { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .link { border: 0; padding: 0 2px; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .intro { max-width: 46em; margin: 10px 0 20px; }
 .trend h2 { margin-top: 60px; text-wrap: balance; } .trend h2:first-child { margin-top: 0; font-size: clamp(28px, 4vw, 40px); }
