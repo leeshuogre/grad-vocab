@@ -231,6 +231,15 @@ async function receivePdf(file) {
   const next = $("#v-saved .import button"); if (next) next.focus();
 }
 function readLink() {
+  const [, kind, id] = /^#(lv|paper)=(.+)/.exec(location.hash) || []; // 趨勢頁的按鈕：另開分頁後直接停在單字表或考古題
+  if (kind) {
+    let v = ""; try { v = decodeURIComponent(id); } catch { return false; }
+    const qs = questions.filter(q => q.id.startsWith(v + "-"));
+    if (kind === "paper" ? !qs.length : ![...$("#f-lv").options].some(o => o.value === v)) return false;
+    history.replaceState(null, "", location.pathname);
+    kind === "paper" ? start(qs) : browse(v);
+    return true;
+  }
   if (!location.hash.startsWith("#add=")) return false;
   receive(location.hash);
   history.replaceState(null, "", location.pathname);
@@ -579,8 +588,6 @@ document.addEventListener("click", e => {
     const box = b.nextElementSibling; box.hidden = !box.hidden;
     b.setAttribute("aria-expanded", !box.hidden); $("span", b).textContent = box.hidden ? "點開看意思" : "收起";
   }
-  else if (d.lv) browse(d.lv);
-  else if (d.paper) start(questions.filter(q => q.id.startsWith(d.paper + "-")));
   else if (d.drill) start(examsOf.get(d.drill));
   else if (d.go) starters[d.go]();
   else if (d.pick) choose(+d.pick);
@@ -606,4 +613,21 @@ document.addEventListener("change", e => {
 });
 
 loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("words");
+// 同時開兩個分頁時，讀回另一個分頁剛存的收藏與錯題，避免互相蓋掉
+function sync() {
+  let changed = false;
+  for (const [k, box] of [["saved", saved], ["wrong", wrong], ["savedq", savedQ], ["redone", redone], ["level", level], ["answered", answered]]) {
+    let raw = null; try { raw = localStorage.getItem("gv-" + k); } catch { /* 無法讀取就沿用目前的 */ }
+    if (!raw || raw === JSON.stringify([...box])) continue;
+    let list; try { list = JSON.parse(raw); } catch { continue; }
+    box.clear(); list.forEach(x => box === level ? level.set(x[0], x[1]) : box.add(x)); changed = true;
+  }
+  if (!changed) return;
+  count();
+  document.querySelectorAll("[data-star]").forEach(s => s.setAttribute("aria-pressed", saved.has(s.dataset.star)));
+  document.querySelectorAll("[data-starq]").forEach(s => s.setAttribute("aria-pressed", savedQ.has(s.dataset.starq)));
+  if (!$("#v-saved").hidden && !importing && !undo) renderSaved();
+}
+window.addEventListener("storage", sync);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
 window.addEventListener("hashchange", readLink);
