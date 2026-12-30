@@ -113,7 +113,7 @@ window.makeSheet = async function ({ rows, asset, paper, title = "我的字表" 
   const LEVELS = ["低", "中", "高"], BOX = 10, STEP = 18; // 熟悉度方塊
   const xn = MX + LEVELS.length * STEP + 4, xw = xn + 24, xz = xw + Math.max(60, ...wordLines.map(width)) + 12, zw = 106, xe = xz + zw + 12, ew = W - MX - xe - 4;
   function head() {
-    text("熟悉度", MX + (LEVELS.length * STEP - 26) / 2, y - 8, { size: 8, color: GREY }); y -= 9;
+    text("熟悉度", MX + (LEVELS.length * STEP - 26) / 2, y - 8, { size: 8, color: GREY }); y -= 14;
     LEVELS.forEach((l, i) => text(l, MX + i * STEP + (STEP - SIZE) / 2, y - 11, { b: true }));
     text("單字", xw, y - 11, { b: true }); text("中文", xz, y - 11, { b: true }); text("例句", xe, y - 11, { b: true });
     y -= LINE + PAD; rule();
