@@ -10,7 +10,7 @@
   --muted: light-dark(#6b6159, #b9b5ab);
   --accent: light-dark(#a5592b, #e5a87f);
   --on-accent: light-dark(#ffffff, #2a1a10);
-  --clay: #a5592b; --brown: #4a352b; --cream: #f6f4ee;
+  --sage: #687060; --clay: #a5592b; --brown: #4a352b; --cream: #f6f4ee;
   --ok: light-dark(#2f6b45, #8fd0a6); --ok-bg: light-dark(#e9f3ec, #24372b);
   --bad: light-dark(#a8322c, #f0a09a); --bad-bg: light-dark(#fbecea, #402522);
 }
@@ -194,7 +194,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .tags dt { display: flex; gap: 6px; }
 .tags dd { margin: 6px 0 18px; }
 .tips li { margin-bottom: 8px; }
-.cols h4 { font-size: 16px; font-weight: 800; margin: 18px 0 6px; }
+.cols h4 { width: fit-content; font-size: 15px; font-weight: 800; margin: 20px 0 10px; padding: 3px 14px; border-radius: 999px; background: var(--sage); color: #fff; }
 .cols h3 + h4 { margin-top: 0; }
 .about { display: flex; align-items: center; gap: 22px; margin-top: 36px; padding: 26px; border-radius: 24px; background: var(--soft); }
 .about img { flex: none; border-radius: 50%; }
