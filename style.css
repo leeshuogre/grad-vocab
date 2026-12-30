@@ -270,6 +270,6 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 
 /* 匯入字表 */
 .import { margin-top: 16px; padding: 18px 20px; border-radius: 20px; background: var(--soft); }
-.import h3 { margin-top: 0; }
+.import h3 { margin-top: 0; } .import span.acts { margin-top: 12px; }
 .import textarea { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: inherit; font: inherit; }
 

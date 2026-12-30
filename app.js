@@ -173,14 +173,35 @@ async function download(kind) {
       w: w.w, pos: w.pos, level: level.get(w.w), zh: hideSaved ? "" : w.zh,
       ex: w.ex.split(/\n+/).filter(s => s.trim()).map(s => mark(w, s.replace("[原題]", "").trim()))
     })) });
+    const name = `台政研所單字_${PDFS[kind].file}.pdf`;
+    if (IOS) { // iPhone、iPad 直接下載會跳去預覽畫面，改成做好後由使用者點一下，叫出系統的分享選單來儲存
+      const file = new File([bytes], name, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        ready = file;
+        notice = `${PDFS[kind].name} PDF 做好了。請點「儲存 PDF」，再選「儲存到檔案」。<span class="acts"><button class="btn main" data-share>儲存 PDF</button></span>`;
+      } else notice = "這個瀏覽器不能儲存 PDF，請改用 Safari 開啟本站，再下載一次。";
+      making = ""; if (!$("#v-saved").hidden) { renderSaved(); const n = $(".import"); n.scrollIntoView({ block: "center" }); const b = $("[data-share]"); if (b) b.focus({ preventScroll: true }); }
+      return;
+    }
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })), a = document.createElement("a");
-    a.href = url; a.download = `台政研所單字_${PDFS[kind].file}.pdf`; document.body.append(a); a.click(); a.remove();
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     notice = `${PDFS[kind].name} PDF 做好了，請到瀏覽器的下載項目查看。如果沒有下載（常見於 LINE、Instagram 裡開啟的網頁），請改用 Chrome 或 Safari 開啟本站。`;
   } catch (e) {
     console.error(e); notice = "PDF 沒有產生成功，請確認網路後再試一次。";
   }
   making = ""; if (!$("#v-saved").hidden) renderSaved();
+}
+let ready = null; // 做好、等著儲存的 PDF（只有 iPhone、iPad 會用到）
+async function sharePDF() {
+  try {
+    await navigator.share({ files: [ready] });
+    notice = "完成。如果選了「儲存到檔案」，可以到「檔案」App 查看。";
+  } catch (e) {
+    if (e.name === "AbortError") return; // 使用者自己關掉選單，按鈕留著可以再點
+    console.error(e); notice = "PDF 沒有儲存成功，請改用 Safari 開啟本站，再下載一次。";
+  }
+  ready = null; if (!$("#v-saved").hidden) renderSaved();
 }
 const findWord = t => { t = t.trim().toLowerCase(); return byWord.get(t) || formOf.get(t); };
 function parseList(text) {
@@ -584,6 +605,7 @@ document.addEventListener("click", e => {
   else if (d.level) setLevel(b);
   else if (d.import) importStep(d.import);
   else if (d.pdf) download(d.pdf);
+  else if ("share" in d) sharePDF();
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
   else if (d.find) {
     ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
