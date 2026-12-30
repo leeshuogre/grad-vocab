@@ -612,7 +612,7 @@ document.addEventListener("change", e => {
   else if (hide) { if (hide === "saved") hideSaved = on; $(`#v-${hide} .list`).classList.toggle("hide", on); }
 });
 
-loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("trend");
+loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("words");
 // 同時開兩個分頁時，讀回另一個分頁剛存的收藏與錯題，避免互相蓋掉
 function sync() {
   let changed = false;
