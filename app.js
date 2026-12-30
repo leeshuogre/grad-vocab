@@ -162,46 +162,72 @@ function dropWrong(id) {
   wrong.delete(id); redone.delete(id);
   storeWrong(); renderSaved(); $("[data-undo]").focus({ preventScroll: true });
 }
+const pdfRows = kind => kind !== "words" ? qList(kind).map(q => ({ ...q, ok: kind === "wrong" && redone.has(q.id) })) : savedWords().map(w => ({
+  w: w.w, pos: w.pos, level: level.get(w.w), zh: hideSaved ? "" : w.zh,
+  ex: w.ex.split(/\n+/).filter(s => s.trim()).map(s => mark(w, s.replace("[原題]", "").trim()))
+}));
+async function makePDF(kind, rows) {
+  if (!window.PDFLib) await loadScript("pdf-lib.min.js");
+  if (!window.fontkit) await loadScript("fontkit.min.js");
+  if (!window.makeSheet) await loadScript("sheet.js");
+  const bytes = await makeSheet(kind !== "words" ? { asset, paper: kind, title: PDFS[kind].title, rows } : { asset, rows });
+  return new File([bytes], `台政研所單字_${PDFS[kind].file}.pdf`, { type: "application/pdf" });
+}
+// iPhone、iPad 直接下載會跳去預覽畫面，要用系統的分享選單儲存；選單只能在點擊當下叫出，所以打開收藏分頁就先在背景把 PDF 做好
+const ready = {}; // kind → { key, file }
+let prepTimer = 0, preparing = null;
+const canSave = file => navigator.canShare && navigator.canShare({ files: [file] });
+function prepare() {
+  if (!IOS || !navigator.canShare) return;
+  clearTimeout(prepTimer);
+  prepTimer = setTimeout(async () => {
+    if (preparing) await preparing;
+    for (const kind of savedTab === "qs" ? ["saved", "wrong"] : ["words"]) {
+      if ($("#v-saved").hidden) return;
+      const rows = pdfRows(kind), key = JSON.stringify(rows);
+      if (!rows.length || (ready[kind] && ready[kind].key === key)) continue;
+      preparing = makePDF(kind, rows).then(file => { ready[kind] = { key, file }; }, e => console.error(e)); // 失敗就等點下載時再做一次
+      await preparing; preparing = null;
+    }
+  }, 500);
+}
+async function sharePDF(file) {
+  try {
+    await navigator.share({ files: [file] });
+    notice = "完成。如果選了「儲存到檔案」，可以到「檔案」App 查看。";
+  } catch (e) {
+    if (e.name === "AbortError") notice = ""; // 使用者自己關掉選單
+    else if (e.name === "NotAllowedError") { waiting = file; notice = 'PDF 做好了，請再點一下。<span class="acts"><button class="btn main" data-share>儲存 PDF</button></span>'; } // 準備太久，要再點一次才能叫出選單
+    else { console.error(e); notice = "PDF 沒有儲存成功，請改用 Safari 開啟本站，再下載一次。"; }
+  }
+}
+let waiting = null;
 async function download(kind) {
-  if (making || !(kind === "words" ? savedWords() : qList(kind)).length) return;
+  const rows = pdfRows(kind);
+  if (making || !rows.length) return;
+  const done = IOS && ready[kind] && ready[kind].key === JSON.stringify(rows) ? ready[kind].file : null;
+  if (done && canSave(done)) { await sharePDF(done); if (!$("#v-saved").hidden) showNotice(); return; }
   making = kind; notice = ""; renderSaved();
   try {
-    if (!window.PDFLib) await loadScript("pdf-lib.min.js");
-    if (!window.fontkit) await loadScript("fontkit.min.js");
-    if (!window.makeSheet) await loadScript("sheet.js");
-    const bytes = await makeSheet(kind !== "words" ? { asset, paper: kind, title: PDFS[kind].title, rows: qList(kind).map(q => ({ ...q, ok: kind === "wrong" && redone.has(q.id) })) } : { asset, rows: savedWords().map(w => ({
-      w: w.w, pos: w.pos, level: level.get(w.w), zh: hideSaved ? "" : w.zh,
-      ex: w.ex.split(/\n+/).filter(s => s.trim()).map(s => mark(w, s.replace("[原題]", "").trim()))
-    })) });
-    const name = `台政研所單字_${PDFS[kind].file}.pdf`;
-    if (IOS) { // iPhone、iPad 直接下載會跳去預覽畫面，改成做好後由使用者點一下，叫出系統的分享選單來儲存
-      const file = new File([bytes], name, { type: "application/pdf" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        ready = file;
-        notice = `${PDFS[kind].name} PDF 做好了。請點「儲存 PDF」，再選「儲存到檔案」。<span class="acts"><button class="btn main" data-share>儲存 PDF</button></span>`;
-      } else notice = "這個瀏覽器不能儲存 PDF，請改用 Safari 開啟本站，再下載一次。";
-      making = ""; if (!$("#v-saved").hidden) { renderSaved(); const n = $(".import"); n.scrollIntoView({ block: "center" }); const b = $("[data-share]"); if (b) b.focus({ preventScroll: true }); }
-      return;
+    const file = await makePDF(kind, rows);
+    if (IOS) {
+      if (canSave(file)) await sharePDF(file);
+      else notice = "這個瀏覽器不能儲存 PDF，請改用 Safari 開啟本站，再下載一次。";
+    } else {
+      const url = URL.createObjectURL(file), a = document.createElement("a");
+      a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      notice = `${PDFS[kind].name} PDF 做好了，請到瀏覽器的下載項目查看。如果沒有下載（常見於 LINE、Instagram 裡開啟的網頁），請改用 Chrome 或 Safari 開啟本站。`;
     }
-    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })), a = document.createElement("a");
-    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    notice = `${PDFS[kind].name} PDF 做好了，請到瀏覽器的下載項目查看。如果沒有下載（常見於 LINE、Instagram 裡開啟的網頁），請改用 Chrome 或 Safari 開啟本站。`;
   } catch (e) {
     console.error(e); notice = "PDF 沒有產生成功，請確認網路後再試一次。";
   }
-  making = ""; if (!$("#v-saved").hidden) renderSaved();
+  making = ""; if (!$("#v-saved").hidden) IOS ? showNotice() : renderSaved();
 }
-let ready = null; // 做好、等著儲存的 PDF（只有 iPhone、iPad 會用到）
-async function sharePDF() {
-  try {
-    await navigator.share({ files: [ready] });
-    notice = "完成。如果選了「儲存到檔案」，可以到「檔案」App 查看。";
-  } catch (e) {
-    if (e.name === "AbortError") return; // 使用者自己關掉選單，按鈕留著可以再點
-    console.error(e); notice = "PDF 沒有儲存成功，請改用 Safari 開啟本站，再下載一次。";
-  }
-  ready = null; if (!$("#v-saved").hidden) renderSaved();
+function showNotice() {
+  renderSaved();
+  const n = $("p.import"), b = $("[data-share]"); if (n) n.scrollIntoView({ block: "center" });
+  if (b) b.focus({ preventScroll: true });
 }
 const findWord = t => { t = t.trim().toLowerCase(); return byWord.get(t) || formOf.get(t); };
 function parseList(text) {
@@ -327,6 +353,7 @@ function qBlock(kind, title, none) {
     <ul class="list">${qs.map(q => qRow(q, kind)).join("")}</ul>` : `<div class="empty"><p>${none}</p></div>`}</div>`;
 }
 function renderSaved() {
+  prepare();
   const ws = savedWords(), any = allSaved().length, off = ws.length ? "" : " disabled";
   $("#v-saved").innerHTML = `<h2>收藏</h2>
     <p class="muted">收藏與錯題只存在這個瀏覽器。換裝置時，可以下載 PDF，再到新裝置匯入。</p>
@@ -605,7 +632,7 @@ document.addEventListener("click", e => {
   else if (d.level) setLevel(b);
   else if (d.import) importStep(d.import);
   else if (d.pdf) download(d.pdf);
-  else if ("share" in d) sharePDF();
+  else if ("share" in d) sharePDF(waiting).then(() => { if (!$("#v-saved").hidden) showNotice(); });
   else if (d.letter) $("#L-" + d.letter).scrollIntoView({ block: "start" });
   else if (d.find) {
     ["#f-school", "#f-year", "#f-lv"].forEach(s => $(s).value = ""); $("#q").value = d.find; renderList();
