@@ -741,6 +741,10 @@ async function visit() {
   if (!STATS_URL || location.hostname !== "leeshuogre.github.io") return;
   const K = "gv-visit", day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   try {
+    if (source === "me") { // 老師自己的裝置：用 ?from=me 開一次，之後都不計
+      localStorage.setItem(K, "off"); source = "unknown";
+      $("main").insertAdjacentHTML("afterbegin", `<p class="import" role="status">${localStorage.getItem(K) === "off" ? "已設定，這個瀏覽器不列入拜訪人次。" : "沒有設定成功，這個瀏覽器不能儲存資料。"}</p>`); return;
+    }
     const last = localStorage.getItem(K); if (last === day || last === "off") return;
     localStorage.setItem(K, day); if (localStorage.getItem(K) !== day) return;
     const r = await fetch(STATS_URL, { method: "POST", body: JSON.stringify({ v: 1, s: source }), keepalive: true }).catch(() => null);

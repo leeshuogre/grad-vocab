@@ -35,7 +35,7 @@
 - 同一個瀏覽器一天（台灣時間）算 1 次，存在同一個 Worker 與 D1 的 `visits` 資料表，只存每天各來源的次數；網站與 Worker 都不公開數字
 - 在 D1 後台查詢：`SELECT day, src, n FROM visits ORDER BY day DESC, n DESC`
 - 來源抓不到時記為 `unknown`；貼連結時在網址後面加 `?from=ig` 這類標記（英數字，20 字以內）就會以該標記計算
-- 瀏覽器的 `gv-visit` 設為 `off` 的裝置不計入
+- 瀏覽器的 `gv-visit` 設為 `off` 的裝置不計入，用 `?from=me` 開一次就會設定
 
 ## 答錯率統計
 
