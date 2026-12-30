@@ -96,7 +96,7 @@ function setOrder(tab, on) {
   if (tab === "saved") $('[data-mix="saved"]').focus({ preventScroll: true }); // 重畫後焦點留在原處
 }
 
-// 難度可以勾選多個：Lv. 5、Lv. 6、研所必備、冷僻字符合其中一個就列出；勾「只看高頻」時再從中留下高頻字
+// 難度可以勾選多個：Lv. 5、Lv. 6、研所必備、冷僻字符合其中一個就列出；勾「高頻」時再從中留下高頻字
 const lvBoxes = () => [...document.querySelectorAll("#f-lv input")];
 const setLv = picks => lvBoxes().forEach(b => b.checked = picks.includes(b.value));
 
