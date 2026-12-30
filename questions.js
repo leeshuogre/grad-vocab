@@ -1,6 +1,6 @@
 // 112–115 學年度考古題（單字相關題型），由掃描考卷轉錄。
 // 欄位：[題號, 題幹, [A, B, C, D], 答案, 解題線索]
-// 答案與線索皆為「擬答」，原卷未附官方答案，需老師審定。題幹中 *...* 為原卷粗體或底線。
+// 答案與線索皆為「擬答」，原卷未附官方答案。題幹中 *...* 為原卷粗體或底線。
 window.EXAMS = [
   /* ---------- 115 學年度 ---------- */
   { id: "ntu-115-a", school: "台大", year: "115", paper: "英文 A", items: [
@@ -208,7 +208,7 @@ window.EXAMS = [
     [7, "Some people are urging the government to put more controls on automobile ___. They warn that if this is not done, air pollution will only get worse.", ["secretions", "emissions", "projections", "discharge"], "B", "automobile emissions 是「汽車廢氣排放」。"],
     [8, "When we hole up in our own trenches, we lose sight of reality. We’re lured into thinking that a small, hate-mongering ___ reflects all humankind.", ["majority", "celebrity", "minority", "entity"], "C", "small 與 all humankind 對比，是「少數人」。"],
     [9, "Epigenetics is the most monumental explanation to emerge in the social and biological sciences since Darwin proposed his theory of natural ___.", ["screening", "selection", "competition", "violation"], "B", "natural selection 是「天擇」。"],
-    [10, "As AI models transition to becoming ___, there is a growing focus on maintaining performance while making them smaller and faster.", ["commercialized", "subsidized", "trivialized", "specialized"], "A", "要做得更小更快，是走向「商業化」。D 也有人會選，請老師優先確認。"],
+    [10, "As AI models transition to becoming ___, there is a growing focus on maintaining performance while making them smaller and faster.", ["commercialized", "subsidized", "trivialized", "specialized"], "A", "要做得更小更快，是走向「商業化」。"],
     [26, "In this digital age, the news we are being fed is only getting more ___. … Therefore, Silicon Valley keeps dishing up ever more sensational clickbait, knowing full well, as a Swiss novelist once quipped, that ‘News is to the mind what sugar is to the body.’", ["moderate", "insipid", "extreme"], "C", "後文的 ever more sensational clickbait 表示新聞越來越「極端」。本題選自克漏字，原題只有三個選項。"],
   ]},
   { id: "nccu-113-a", school: "政大", year: "113", paper: "英文 A", items: [
