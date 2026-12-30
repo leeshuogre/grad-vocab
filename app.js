@@ -69,8 +69,8 @@ const labels = w => {
   return [lv ? "高中 Lv. " + lv : w.lv.replace("冷僻單字", "冷僻字"), ...(isHot(w) ? ["高頻"] : [])];
 };
 const labelHTML = w => labels(w).map(t => `<span class="lv${t === "高頻" ? " hot" : ""}">${esc(t)}</span>`).join("");
-const rowBody = (w, tag = "") => `<div class="row">
-  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${tag}${labelHTML(w)}</span></button>${speaker(w)}${star(w)}</div>`;
+const rowBody = (w, tag = "") => `<div class="row">${tag}
+  <button class="open" data-open="${esc(w.w)}" aria-expanded="false"><span><b lang="en">${esc(w.w)}</b><small>${esc(w.pos)}</small></span><span class="zh">${esc(w.zh)}</span><span class="lvs">${labelHTML(w)}</span></button>${speaker(w)}${star(w)}</div>`;
 const row = w => `<li>${rowBody(w)}</li>`;
 function detail(w) {
   const ex = w.ex.split(/\n+/).filter(s => s.trim()).map(s => {
@@ -339,7 +339,7 @@ function importStep(step) {
 }
 
 let savedTab = "words"; // 收藏分頁目前看單字（words）或題目（qs）
-const qRow = (q, kind) => `<li><div class="row"><button class="open q" data-one="${q.id}"><small>${esc(q.src)}${kind === "wrong" && redone.has(q.id) ? '<span class="tag done">已答對</span>' : ""}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}${kind === "wrong" ? `<button class="drop" data-drop="${q.id}" aria-label="移除 ${esc(q.src)}">移除</button>` : ""}</div></li>`;
+const qRow = (q, kind) => `<li><div class="row"><button class="open q" data-one="${q.id}"><small>${kind === "wrong" && redone.has(q.id) ? '<span class="tag done">已答對</span>' : ""}${esc(q.src)}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}${kind === "wrong" ? `<button class="drop" data-drop="${q.id}" aria-label="移除 ${esc(q.src)}">移除</button>` : ""}</div></li>`;
 function wrongTools() {
   const todo = wrongs(false).length, done = wrongs(true).length;
   return `${undo ? `<p class="import" role="status">已移除 ${esc(qById.get(undo.id).src)}。<button class="btn" data-undo>復原</button></p>` : ""}
@@ -511,7 +511,7 @@ function reviewHTML() {
   const { list, log, miss } = run, quick = !!list[0].word;
   return `<div class="revhead"><h3 class="sub">${quick ? "這回的單字" : "這回的題目"}</h3>${miss.length && miss.length < list.length ? `<div class="seg" role="group" aria-label="${quick ? "顯示哪些單字" : "顯示哪些題目"}"><button data-only="" aria-pressed="true">全部</button><button data-only="miss" aria-pressed="false">只看答錯</button><button data-only="right" aria-pressed="false">只看答對</button></div>` : ""}</div>
     <p class="muted">${quick ? "點單字可以看解釋和例句。想留著的單字，請點星星收藏。" : "點題目可以看選項和解說。想留著的題目，請點星星收藏。"}</p>
-    <ul class="list" id="review">${list.map((q, i) => { const right = log[i] === q.ans, tag = `<span class="tag ${right ? "done" : "miss"}">${right ? "答對" : "答錯"}</span>`; return `<li class="${right ? "right" : "miss"}">${quick ? rowBody(q.word, tag) : `<div class="row"><button class="open q" data-rev="${i}" aria-expanded="false"><small>${i + 1}.　${esc(q.src)}${tag}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div>`}</li>`; }).join("")}</ul>`;
+    <ul class="list" id="review">${list.map((q, i) => { const right = log[i] === q.ans, tag = `<span class="tag ${right ? "done" : "miss"}">${right ? "答對" : "答錯"}</span>`; return `<li class="${right ? "right" : "miss"}">${quick ? rowBody(q.word, tag) : `<div class="row"><button class="open q" data-rev="${i}" aria-expanded="false"><small>${tag}${i + 1}.　${esc(q.src)}</small><span class="cut" lang="en">${stemHTML(q.stem)}</span></button>${starQ(q)}</div>`}</li>`; }).join("")}</ul>`;
 }
 const revDetail = i => {
   const q = run.list[i];
@@ -523,6 +523,7 @@ function next() {
   $("#v-quiz").innerHTML = `<div class="quiz"><div class="result"><h2>這回的結果</h2><p class="score">${run.right}<small> / ${run.list.length}</small></p>
     <div class="acts">${run.miss.length ? '<button class="btn main" data-redo>重做答錯的題目</button>' : ""}<button class="btn" data-quit>${run.back === "saved" ? "回收藏" : "回練習選單"}</button></div></div>
     ${reviewHTML()}</div>`;
+  phrase(".revhead + .muted");
   window.scrollTo(0, 0);
 }
 

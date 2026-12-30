@@ -161,11 +161,11 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .sub { font-size: 22px; font-weight: 900; }
 .seg ~ .block { margin-top: 28px; } .seg + .block { margin-top: 0; }
 .open.q { grid-template-columns: minmax(0, 1fr); gap: 2px; } .open.q small { margin: 0; }
-.tag.done, .tag.miss { display: inline-block; margin: 0 0 0 8px; padding: 5px 10px; border-radius: 12px; background: #2f6b45; color: #fff; line-height: 1; }
+.tag.done, .tag.miss { display: inline-block; margin: 0 8px 0 0; padding: 5px 10px; border-radius: 12px; background: #2f6b45; color: #fff; line-height: 1; }
 .tag.miss { background: #a8322c; }
 .open.q[aria-expanded=true] .cut { display: block; }
 .revhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; } .revhead .seg { margin: 0; }
-.revhead + .muted { margin-top: 8px; } .lvs .tag { margin: 0; }
+.revhead + .muted { margin-top: 8px; } .row > .tag { flex: none; margin: 0; }
 .only-miss > .right, .only-right > .miss { display: none; }
 @media (max-width: 560px) { .revhead .seg { display: flex; width: 100%; } .revhead .seg button { flex: 1; min-width: 0; padding: 0 8px; } }
 .rev { margin: 6px 0 20px; } .rev .note { margin-top: 14px; } .rev .gap { margin-top: 14px; }
@@ -247,7 +247,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
   .az { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 10px; }
   .open { grid-template-columns: minmax(min-content, 1fr) auto; padding-inline: 4px; gap: 0 8px; } .open > span:first-child { white-space: nowrap; }
   .level { padding-inline-start: 4px; }
-  .open .zh { grid-row: 2; } .open .lvs { grid-area: 1 / 2 / span 2; gap: 4px; } .lvs .tag ~ .lv { display: none; }
+  .open .zh { grid-row: 2; } .open .lvs { grid-area: 1 / 2 / span 2; gap: 4px; } .row > .tag ~ .open .lvs { display: none; } .row > .tag ~ .open { grid-template-columns: minmax(0, 1fr); padding-inline: 8px 0; } .row > .tag ~ .open > span:first-child { white-space: normal; }
   .detail { padding: 16px; }
   .detail dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .detail dd { margin-bottom: 10px; }
@@ -259,7 +259,7 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 @media (max-width: 560px) { .trend .steps { grid-template-columns: minmax(0, 1fr); } .trend h2 { margin-top: 44px; font-size: 25px; } }
 @media (max-width: 520px) { .brand span { display: none; } }
 @media (max-width: 400px) { nav button { padding: 0 6px; font-size: 15px; } .head { gap: 4px; } .yr { grid-template-columns: 31px minmax(0, 1fr) 62px; gap: 6px; } .yr b { font-size: 18px; } .stack > span { font-size: 12px; } }
-@media (max-width: 370px) { #saved-n { display: none; } }
+@media (max-width: 370px) { .row > .tag ~ .open b { font-size: 17px; } #saved-n { display: none; } }
 @media (max-width: 345px) { nav button { padding: 0 5px; font-size: 14px; } }
 
 /* 發布在 claude.ai 時，跟隨檢視者選的深淺色 */
