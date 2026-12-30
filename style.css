@@ -193,7 +193,9 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .tags, .tips { margin: 0; padding: 0; list-style: none; }
 .tags dt { display: flex; gap: 6px; }
 .tags dd { margin: 6px 0 18px; }
-.tips li { margin-bottom: 12px; }
+.tips li { margin-bottom: 8px; }
+.cols h4 { font-size: 16px; font-weight: 800; margin: 18px 0 6px; }
+.cols h3 + h4 { margin-top: 0; }
 .about { display: flex; align-items: center; gap: 22px; margin-top: 36px; padding: 26px; border-radius: 24px; background: var(--soft); }
 .about img { flex: none; border-radius: 50%; }
 
