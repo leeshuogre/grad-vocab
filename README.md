@@ -30,6 +30,13 @@
 - 收藏分頁可下載字表 PDF（`pdf/sheet.js` 在瀏覽器裡產生，按下載時才載入 `pdf/` 的檔案）與匯入字表；匯入時從 PDF 的核取方塊讀回單字與熟悉度
 - `pdf/` 的字型只含網站用到的字（Chiron GoRound TC，SIL OFL）；`words.js` 或 `questions.js` 有改時，`stamp.sh` 會自動執行 `pdf/fonts.sh` 重新抓取。pdf-lib 與 fontkit 為 MIT 授權
 
+## 拜訪人次
+
+- 同一個瀏覽器一天（台灣時間）算 1 次，存在同一個 Worker 與 D1 的 `visits` 資料表，只存每天各來源的次數；網站與 Worker 都不公開數字
+- 在 D1 後台查詢：`SELECT day, src, n FROM visits ORDER BY day DESC, n DESC`
+- 來源抓不到時記為 `unknown`；貼連結時在網址後面加 `?from=ig` 這類標記（英數字，20 字以內）就會以該標記計算
+- 瀏覽器的 `gv-visit` 設為 `off` 的裝置不計入
+
 ## 答錯率統計
 
 - `stats/worker.js` 是 Cloudflare Worker（grad-vocab-stats），`stats/schema.sql` 是 D1 資料表；兩者在 Cloudflare 後台手動更新，改這裡的檔案不會自動部署

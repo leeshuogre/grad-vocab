@@ -724,5 +724,29 @@ function sync() {
   if (!$("#v-saved").hidden && !importing && !undo) renderSaved();
 }
 window.addEventListener("storage", sync);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { sync(); visit(); } });
+
+// 拜訪人次：同一個瀏覽器一天只送一次，只送來源網站的名稱，不送任何個人資料；gv-visit 為 off 的裝置不計
+let source = (() => { // 從哪裡點進來：網址的 ?from= 優先，其次是 App 內建瀏覽器，再來是來源網站
+  const tag = (new URLSearchParams(location.search).get("from") || "").toLowerCase();
+  if (/^[a-z0-9_-]{1,20}$/.test(tag)) return tag;
+  const ua = navigator.userAgent, app = [[/Barcelona/, "threads"], [/Instagram/, "instagram"], [/FBAN|FBAV/, "facebook"], [/\bLine\//, "line"]].find(x => x[0].test(ua));
+  if (app) return app[1];
+  let host = ""; try { host = new URL(document.referrer).hostname.replace(/^www\./, ""); } catch { /* 沒有來源 */ }
+  if (!host || host === location.hostname) return "unknown";
+  const site = host.match(/(?:^|\.)(instagram|facebook|threads|google|youtube|bing|yahoo|notion|dcard|line)\.[a-z.]+$/);
+  return site ? site[1] : host.slice(0, 40);
+})();
+async function visit() {
+  if (!STATS_URL || location.hostname !== "leeshuogre.github.io") return;
+  const K = "gv-visit", day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  try {
+    const last = localStorage.getItem(K); if (last === day || last === "off") return;
+    localStorage.setItem(K, day); if (localStorage.getItem(K) !== day) return;
+    const r = await fetch(STATS_URL, { method: "POST", body: JSON.stringify({ v: 1, s: source }), keepalive: true }).catch(() => null);
+    if (r && r.ok) source = "unknown"; // 同一個分頁放到隔天再看，不再算是從那裡點進來
+    else localStorage.removeItem(K); // 沒送成功，下次再送
+  } catch { /* 瀏覽器不能存資料就不計，避免重複計算 */ }
+}
+visit();
 window.addEventListener("hashchange", readLink);
