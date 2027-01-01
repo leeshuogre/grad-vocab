@@ -573,7 +573,7 @@ function show(tab) {
   if (tab === "quiz" && !run) renderMenu();
   window.scrollTo(0, 0);
 }
-const AUDIO_V = "1b6ac81e"; // 由 stamp.sh 更新
+const AUDIO_V = "9ec091a1"; // 由 stamp.sh 更新
 let clip = null, clipBtn = null; // 全站共用一個播放器，點下一個字就換掉前一個
 // 發音優先播 audio 資料夾的音檔；音檔載入失敗時，才改用裝置內建的語音
 function say(t, btn) {
