@@ -575,6 +575,7 @@ function show(tab) {
   window.scrollTo(0, 0);
 }
 const AUDIO_V = "9ec091a1"; // 由 stamp.sh 更新
+const VIDEO_V = "72115c44";
 let clip = null, clipBtn = null; // 全站共用一個播放器，點下一個字就換掉前一個
 // 發音優先播 audio 資料夾的音檔；音檔載入失敗時，才改用裝置內建的語音
 function say(t, btn) {
@@ -723,7 +724,7 @@ $("#guide-steps").innerHTML = $("#v-trend .steps").innerHTML; // 說明頁的準
 function loadDemo() {
   const v = $("#demo"); if (v.src) return;
   const tall = matchMedia("(max-width: 560px)").matches, name = `video/${tall ? "tall" : "wide"}`;
-  v.classList.toggle("tall", tall); v.poster = `${name}.jpg`; v.src = `${name}.mp4`;
+  v.classList.toggle("tall", tall); v.poster = `${name}.jpg?v=${VIDEO_V}`; v.src = `${name}.mp4?v=${VIDEO_V}`;
 }
 phrase("h1, h2, .lead, .note, .guide p, .guide dd, .guide li, footer p");
 loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("words");
