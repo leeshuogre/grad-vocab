@@ -51,4 +51,6 @@
 
 ## 單字音檔
 
+`video/` 是說明頁的操作影片：`wide` 橫式（電腦、平板）、`tall` 直式（手機），各有一張同名封面圖。
+
 `audio/` 裡每個單字一個 mp3，用 [Piper](https://github.com/rhasspy/piper)（MIT）和公眾領域的語音 `en_US-kristin-medium` 合成；spur 用的是同為公眾領域的 `en_US-ljspeech-high`。新增單字後要補同名音檔，執行 `stamp.sh` 時會列出缺的字；缺音檔的字會改用裝置內建語音。

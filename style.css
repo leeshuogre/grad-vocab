@@ -197,6 +197,8 @@ select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-ra
 .steps p + p { margin-top: 10px; }
 .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
 .cols h3 { font-size: 22px; font-weight: 900; margin-bottom: 14px; }
+.demo { display: block; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 22px; border-radius: 18px; background: var(--head); }
+.demo.tall { width: min(100%, 280px); aspect-ratio: 9 / 16; margin-inline: auto; }
 .tags, .tips { margin: 0; padding: 0; list-style: none; }
 .tags dt { display: flex; gap: 6px; }
 .tags dd { margin: 6px 0 18px; }

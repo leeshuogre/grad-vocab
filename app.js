@@ -571,6 +571,7 @@ function show(tab) {
   });
   if (tab === "saved") renderSaved();
   if (tab === "quiz" && !run) renderMenu();
+  tab === "guide" ? loadDemo() : $("#demo").pause();
   window.scrollTo(0, 0);
 }
 const AUDIO_V = "9ec091a1"; // 由 stamp.sh 更新
@@ -717,6 +718,13 @@ function phrase(sel) {
   });
 }
 $("#guide-steps").innerHTML = $("#v-trend .steps").innerHTML; // 說明頁的準備步驟和趨勢頁共用同一份文字
+
+// 操作影片：手機放直式，其他放橫式；第一次打開說明頁才載入封面，按播放才載入影片
+function loadDemo() {
+  const v = $("#demo"); if (v.src) return;
+  const tall = matchMedia("(max-width: 560px)").matches, name = `video/${tall ? "tall" : "wide"}`;
+  v.classList.toggle("tall", tall); v.poster = `${name}.jpg`; v.src = `${name}.mp4`;
+}
 phrase("h1, h2, .lead, .note, .guide p, .guide dd, .guide li, footer p");
 loadStats(); count(); renderToday(); renderList(); renderHooks(); renderBars("台大"); if (!readLink()) show("words");
 // 同時開兩個分頁時，讀回另一個分頁剛存的收藏與錯題，避免互相蓋掉
